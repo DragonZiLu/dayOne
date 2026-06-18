@@ -1,1 +1,6 @@
 .codebuddy/
+
+# 敏感信息：包含 API token 的真实 .env
+**/.env
+# 允许模板文件被追踪
+!**/.env.template
