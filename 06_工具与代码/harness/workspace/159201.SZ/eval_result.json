@@ -1,0 +1,15 @@
+{
+  "pass": true,
+  "checks": {
+    "completeness": true,
+    "six_modules": true,
+    "cost_simulation": true,
+    "substitute_test": true,
+    "conclusion": true,
+    "risk_warnings": true
+  },
+  "failed_items": [],
+  "revision_instructions": "",
+  "score": 85,
+  "summary": "六项验收全部通过。F1-F6 模块完整打分（均有依据），10年成本吞噬模拟完成，替代品测试明确（510300+自身选股），结论清晰（可持有不追加，含具体时机建议），3条独立风险逻辑自洽。对因子ETF vs 宽基ETF的本质差异分析透彻，RTM风险判断尤为关键。"
+}

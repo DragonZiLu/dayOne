@@ -1,0 +1,25 @@
+{
+  "ts_code": "000568.SZ",
+  "name": "泸州老窖",
+  "market": "主板",
+  "industry": "白酒",
+  "exchange": "SZ",
+  "focus_hints": [
+    "高端化趋势与千元价格带竞争",
+    "渠道库存周期与批价波动",
+    "分红率提升空间",
+    "年轻消费群体渗透"
+  ],
+  "report_dir": "A股/白酒",
+  "created_at": "2026-06-14T12:47:33.413261",
+  "raw_stock_info": {
+    "ts_code": "000568.SZ",
+    "symbol": "000568",
+    "name": "泸州老窖",
+    "area": "四川",
+    "industry": "白酒",
+    "list_date": "19940509",
+    "market": "主板",
+    "list_status": "L"
+  }
+}

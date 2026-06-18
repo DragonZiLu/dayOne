@@ -1,0 +1,25 @@
+{
+  "ts_code": "600598.SH",
+  "name": "北大荒",
+  "market": "主板",
+  "industry": "种植业",
+  "exchange": "SH",
+  "focus_hints": [
+    "种植业行业景气度与周期位置",
+    "行业竞争格局与集中度趋势",
+    "公司核心竞争力与护城河",
+    "估值水平与安全边际"
+  ],
+  "report_dir": "A股/农业",
+  "created_at": "2026-06-14T12:49:26.768485",
+  "raw_stock_info": {
+    "ts_code": "600598.SH",
+    "symbol": "600598",
+    "name": "北大荒",
+    "area": "黑龙江",
+    "industry": "种植业",
+    "list_date": "20020329",
+    "market": "主板",
+    "list_status": "L"
+  }
+}

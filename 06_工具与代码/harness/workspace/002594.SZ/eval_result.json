@@ -1,0 +1,15 @@
+{
+  "pass": true,
+  "checks": {
+    "completeness": true,
+    "five_frameworks": true,
+    "data_source": true,
+    "valuation": true,
+    "conclusion": true,
+    "risk_warnings": true
+  },
+  "failed_items": [],
+  "revision_instructions": "",
+  "score": 88,
+  "summary": "报告质量高：所有章节完整，五大框架全部覆盖且有详细依据，财务数据均标注来源，估值包含水位/中枢/同行/买卖区间四部分，结论明确（观察名单），风险提示4条各有独立逻辑。估值敏感性分析表是亮点。扣分点：部分同行业PE数据依赖第三方网页来源（非Tushare），有息负债率等细节待补全，但不影响整体质量。"
+}

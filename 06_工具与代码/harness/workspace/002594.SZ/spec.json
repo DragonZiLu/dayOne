@@ -1,0 +1,25 @@
+{
+  "ts_code": "002594.SZ",
+  "name": "比亚迪",
+  "market": "A股",
+  "industry": "汽车整车",
+  "exchange": "SZ",
+  "focus_hints": [
+    "新能源渗透率与燃油车替代节奏",
+    "海外出口增速与关税风险",
+    "智能化（自动驾驶）竞争格局",
+    "价格战与毛利率趋势"
+  ],
+  "report_dir": "A股/汽车",
+  "created_at": "2026-06-12T13:40:54.939903",
+  "raw_stock_info": {
+    "ts_code": "002594.SZ",
+    "symbol": "002594",
+    "name": "比亚迪",
+    "area": "深圳",
+    "industry": "汽车整车",
+    "list_date": "20110630",
+    "market": "主板",
+    "list_status": "L"
+  }
+}

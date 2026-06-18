@@ -1,0 +1,25 @@
+{
+  "ts_code": "601000.SH",
+  "name": "唐山港",
+  "market": "主板",
+  "industry": "港口",
+  "exchange": "SH",
+  "focus_hints": [
+    "港口行业景气度与周期位置",
+    "行业竞争格局与集中度趋势",
+    "公司核心竞争力与护城河",
+    "估值水平与安全边际"
+  ],
+  "report_dir": "A股/航运港口",
+  "created_at": "2026-06-14T14:02:37.961806",
+  "raw_stock_info": {
+    "ts_code": "601000.SH",
+    "symbol": "601000",
+    "name": "唐山港",
+    "area": "河北",
+    "industry": "港口",
+    "list_date": "20100705",
+    "market": "主板",
+    "list_status": "L"
+  }
+}

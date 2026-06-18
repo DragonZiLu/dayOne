@@ -1,0 +1,52 @@
+2026-03-31 05:56:59.808 | ERROR    | rdagent.app.utils.health_check:check_docker_status:26 - An error occurred: 404 Client Error for http+docker://localhost/v1.53/images/hello-world:latest/json: Not Found ("No such image: hello-world:latest")
+2026-03-31 05:56:59.809 | WARNING  | rdagent.app.utils.health_check:check_docker_status:27 - Docker status is exception, please check the docker configuration or reinstall it. Refs: https://docs.docker.com/engine/install/ubuntu/.
+2026-03-31 05:56:59.809 | INFO     | rdagent.app.utils.health_check:check_and_list_free_ports:50 - Port 19899 is not occupied, you can run the `rdagent ui` command
+2026-03-31 07:30:13.925 | INFO     | rdagent.app.utils.health_check:check_docker_status:24 - The docker status is normal
+2026-03-31 07:30:13.936 | INFO     | rdagent.app.utils.health_check:check_and_list_free_ports:50 - Port 19899 is not occupied, you can run the `rdagent ui` command
+2026-03-31 07:59:39.024 | INFO     | rdagent.app.utils.health_check:check_docker_status:24 - The docker status is normal
+2026-03-31 07:59:39.033 | INFO     | rdagent.app.utils.health_check:check_and_list_free_ports:50 - Port 19899 is not occupied, you can run the `rdagent ui` command
+2026-03-31 11:36:26.133 | INFO     | rdagent.app.utils.health_check:env_check:125 - 🚀 Starting test...
+
+2026-03-31 11:36:26.134 | INFO     | rdagent.app.utils.health_check:test_embedding:81 - 🧪 Testing embedding model: openai/text-embedding-v3
+2026-03-31 11:36:26.152 | ERROR    | rdagent.app.utils.health_check:test_embedding:92 - ❌ Embedding test failed: litellm.AuthenticationError: AuthenticationError: OpenAIException - The api_key client option must be set either by passing api_key to the client or by setting the OPENAI_API_KEY environment variable
+2026-03-31 11:36:26.152 | INFO     | rdagent.app.utils.health_check:test_chat:54 - 🧪 Testing chat model: deepseek/deepseek-chat
+2026-03-31 11:36:28.907 | INFO     | rdagent.app.utils.health_check:test_chat:73 - ✅ Chat test passed.
+2026-03-31 11:36:28.908 | ERROR    | rdagent.app.utils.health_check:env_check:134 -  One or more tests failed. Please check credentials or model support.
+2026-03-31 11:36:33.564 | INFO     | rdagent.app.utils.health_check:check_docker_status:24 - The docker status is normal
+2026-03-31 11:36:33.573 | INFO     | rdagent.app.utils.health_check:check_and_list_free_ports:50 - Port 19899 is not occupied, you can run the `rdagent ui` command
+2026-03-31 11:38:55.664 | INFO     | rdagent.app.utils.health_check:env_check:125 - 🚀 Starting test...
+
+2026-03-31 11:38:55.665 | INFO     | rdagent.app.utils.health_check:test_embedding:81 - 🧪 Testing embedding model: openai/text-embedding-v3
+2026-03-31 11:38:55.679 | ERROR    | rdagent.app.utils.health_check:test_embedding:92 - ❌ Embedding test failed: litellm.AuthenticationError: AuthenticationError: OpenAIException - The api_key client option must be set either by passing api_key to the client or by setting the OPENAI_API_KEY environment variable
+2026-03-31 11:38:55.680 | INFO     | rdagent.app.utils.health_check:test_chat:54 - 🧪 Testing chat model: deepseek/deepseek-chat
+2026-03-31 11:38:57.965 | INFO     | rdagent.app.utils.health_check:test_chat:73 - ✅ Chat test passed.
+2026-03-31 11:38:57.965 | ERROR    | rdagent.app.utils.health_check:env_check:134 -  One or more tests failed. Please check credentials or model support.
+2026-03-31 11:39:02.757 | INFO     | rdagent.app.utils.health_check:check_docker_status:24 - The docker status is normal
+2026-03-31 11:39:02.767 | INFO     | rdagent.app.utils.health_check:check_and_list_free_ports:50 - Port 19899 is not occupied, you can run the `rdagent ui` command
+2026-03-31 11:41:51.811 | INFO     | rdagent.app.utils.health_check:env_check:125 - 🚀 Starting test...
+
+2026-03-31 11:41:51.811 | INFO     | rdagent.app.utils.health_check:test_embedding:81 - 🧪 Testing embedding model: openai/text-embedding-v3
+2026-03-31 11:41:51.833 | ERROR    | rdagent.app.utils.health_check:test_embedding:92 - ❌ Embedding test failed: litellm.AuthenticationError: AuthenticationError: OpenAIException - The api_key client option must be set either by passing api_key to the client or by setting the OPENAI_API_KEY environment variable
+2026-03-31 11:41:51.833 | INFO     | rdagent.app.utils.health_check:test_chat:54 - 🧪 Testing chat model: deepseek/deepseek-chat
+2026-03-31 11:41:54.244 | INFO     | rdagent.app.utils.health_check:test_chat:73 - ✅ Chat test passed.
+2026-03-31 11:41:54.245 | ERROR    | rdagent.app.utils.health_check:env_check:134 -  One or more tests failed. Please check credentials or model support.
+2026-03-31 11:41:58.844 | INFO     | rdagent.app.utils.health_check:check_docker_status:24 - The docker status is normal
+2026-03-31 11:41:58.851 | INFO     | rdagent.app.utils.health_check:check_and_list_free_ports:50 - Port 19899 is not occupied, you can run the `rdagent ui` command
+2026-03-31 11:49:51.355 | INFO     | rdagent.app.utils.health_check:env_check:136 - 🚀 Starting test...
+
+2026-03-31 11:49:51.357 | INFO     | rdagent.app.utils.health_check:test_embedding:81 - 🧪 Testing embedding model: openai/text-embedding-v3
+2026-03-31 11:49:52.520 | INFO     | rdagent.app.utils.health_check:test_embedding:91 - ✅ Embedding test passed.
+2026-03-31 11:49:52.521 | INFO     | rdagent.app.utils.health_check:test_chat:54 - 🧪 Testing chat model: deepseek/deepseek-chat
+2026-03-31 11:49:55.148 | INFO     | rdagent.app.utils.health_check:test_chat:73 - ✅ Chat test passed.
+2026-03-31 11:49:55.149 | INFO     | rdagent.app.utils.health_check:env_check:143 - ✅ All tests completed.
+2026-03-31 11:50:58.518 | INFO     | rdagent.app.utils.health_check:check_docker_status:24 - The docker status is normal
+2026-03-31 11:50:58.530 | INFO     | rdagent.app.utils.health_check:check_and_list_free_ports:50 - Port 19899 is not occupied, you can run the `rdagent ui` command
+2026-03-31 11:58:40.232 | INFO     | rdagent.app.utils.health_check:env_check:136 - 🚀 Starting test...
+
+2026-03-31 11:58:40.233 | INFO     | rdagent.app.utils.health_check:test_embedding:81 - 🧪 Testing embedding model: openai/text-embedding-v3
+2026-03-31 11:58:40.778 | INFO     | rdagent.app.utils.health_check:test_embedding:91 - ✅ Embedding test passed.
+2026-03-31 11:58:40.779 | INFO     | rdagent.app.utils.health_check:test_chat:54 - 🧪 Testing chat model: deepseek/deepseek-chat
+2026-03-31 11:58:43.597 | INFO     | rdagent.app.utils.health_check:test_chat:73 - ✅ Chat test passed.
+2026-03-31 11:58:43.597 | INFO     | rdagent.app.utils.health_check:env_check:143 - ✅ All tests completed.
+2026-03-31 11:59:47.170 | INFO     | rdagent.app.utils.health_check:check_docker_status:24 - The docker status is normal
+2026-03-31 11:59:47.179 | INFO     | rdagent.app.utils.health_check:check_and_list_free_ports:50 - Port 19899 is not occupied, you can run the `rdagent ui` command

@@ -1,0 +1,15 @@
+{
+  "pass": true,
+  "checks": {
+    "completeness": true,
+    "six_modules": true,
+    "cost_simulation": true,
+    "substitute_test": true,
+    "conclusion": true,
+    "risk_warnings": true
+  },
+  "failed_items": [],
+  "revision_instructions": "",
+  "score": 92,
+  "summary": "六项验收全部通过。F1-F6 模块完整（均有打分+依据），10年成本吞噬模拟已完成，替代品测试（510310）已标注，结论明确（可买入，含仓位建议），3条独立风险逻辑清晰。数据来源标注规范（Tushare/网页搜索分开标注）。博格式分析质量优。"
+}

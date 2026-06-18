@@ -1,0 +1,25 @@
+{
+  "ts_code": "00700.HK",
+  "name": "腾讯控股",
+  "market": "港股",
+  "industry": "互联网",
+  "exchange": "HK",
+  "focus_hints": [
+    "互联网行业景气度与周期位置",
+    "行业竞争格局与集中度趋势",
+    "公司核心竞争力与护城河",
+    "估值水平与安全边际"
+  ],
+  "report_dir": "港股/互联网",
+  "created_at": "2026-06-12T14:16:26.987816",
+  "raw_stock_info": {
+    "ts_code": "00700.HK",
+    "symbol": "00700",
+    "name": "腾讯控股",
+    "area": "香港",
+    "industry": "互联网",
+    "list_date": "20040616",
+    "market": "港股",
+    "list_status": "L"
+  }
+}

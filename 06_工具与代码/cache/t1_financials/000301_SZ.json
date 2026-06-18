@@ -1,0 +1,228 @@
+{
+  "income": [
+    {
+      "year": 2020,
+      "revenue": 22777003535.78,
+      "operate_profit": 424268987.74,
+      "invest_income": null,
+      "sell_exp": null,
+      "admin_exp": null,
+      "fin_exp": null
+    },
+    {
+      "year": 2020,
+      "revenue": 22777003535.78,
+      "operate_profit": 424268987.74,
+      "invest_income": null,
+      "sell_exp": null,
+      "admin_exp": null,
+      "fin_exp": null
+    },
+    {
+      "year": 2021,
+      "revenue": 51722179697.92,
+      "operate_profit": 6016754081.25,
+      "invest_income": null,
+      "sell_exp": null,
+      "admin_exp": null,
+      "fin_exp": null
+    },
+    {
+      "year": 2022,
+      "revenue": 63822315669.45,
+      "operate_profit": 415629032.26,
+      "invest_income": null,
+      "sell_exp": null,
+      "admin_exp": null,
+      "fin_exp": null
+    },
+    {
+      "year": 2022,
+      "revenue": 63822315669.45,
+      "operate_profit": 415629032.26,
+      "invest_income": null,
+      "sell_exp": null,
+      "admin_exp": null,
+      "fin_exp": null
+    },
+    {
+      "year": 2023,
+      "revenue": null,
+      "operate_profit": 243863557.83,
+      "invest_income": null,
+      "sell_exp": null,
+      "admin_exp": null,
+      "fin_exp": null
+    },
+    {
+      "year": 2024,
+      "revenue": 137674557166.85,
+      "operate_profit": -3470528891.53,
+      "invest_income": null,
+      "sell_exp": null,
+      "admin_exp": null,
+      "fin_exp": null
+    },
+    {
+      "year": 2025,
+      "revenue": null,
+      "operate_profit": -264997053.94,
+      "invest_income": null,
+      "sell_exp": null,
+      "admin_exp": null,
+      "fin_exp": null
+    }
+  ],
+  "cashflow": [
+    {
+      "year": 2020,
+      "n_cashflow_act": 2061343307.2,
+      "c_pay_acq_const_fiolta": 16784087194.86
+    },
+    {
+      "year": 2021,
+      "n_cashflow_act": 5333711092.94,
+      "c_pay_acq_const_fiolta": 41717365127.29
+    },
+    {
+      "year": 2022,
+      "n_cashflow_act": 1390759281.02,
+      "c_pay_acq_const_fiolta": 31365693125.3
+    },
+    {
+      "year": 2023,
+      "n_cashflow_act": 8342940306.17,
+      "c_pay_acq_const_fiolta": 23767512460.05
+    },
+    {
+      "year": 2024,
+      "n_cashflow_act": 10474825680.95,
+      "c_pay_acq_const_fiolta": 12700852089.68
+    },
+    {
+      "year": 2025,
+      "n_cashflow_act": 16052986507.39,
+      "c_pay_acq_const_fiolta": 8659944194.89
+    }
+  ],
+  "balance": [
+    {
+      "year": 2020,
+      "total_assets": 62933612564.34,
+      "total_liab": 40385753069.62,
+      "money_cap": 15147371527.79
+    },
+    {
+      "year": 2021,
+      "total_assets": 132002543178.75,
+      "total_liab": 102594514100.69,
+      "money_cap": 13398450538.95
+    },
+    {
+      "year": 2022,
+      "total_assets": 166511713405.78,
+      "total_liab": 130814187568.84,
+      "money_cap": 12243627249.26
+    },
+    {
+      "year": 2023,
+      "total_assets": 190214802161.82,
+      "total_liab": 154722621090.84,
+      "money_cap": 10009739723.82
+    },
+    {
+      "year": 2024,
+      "total_assets": 204312488701.89,
+      "total_liab": 166840344822.36,
+      "money_cap": 13636446983.07
+    },
+    {
+      "year": 2025,
+      "total_assets": 205227818129.13,
+      "total_liab": 167020009022.29,
+      "money_cap": 13111247176.85
+    }
+  ],
+  "supplement": {
+    "valuation": {
+      "trade_date": "20260612",
+      "pe": 587.2419,
+      "pb": 2.2612,
+      "ps": 0.6254,
+      "total_mv": 7854143.9962,
+      "dv_ratio": null
+    },
+    "dividend": [
+      {
+        "end_date": "20251231",
+        "stk_div": 0.0,
+        "cash_div": 0.0,
+        "cash_div_tax": 0.0,
+        "record_date": null
+      },
+      {
+        "end_date": "20251231",
+        "stk_div": 0.0,
+        "cash_div": 0.0,
+        "cash_div_tax": 0.0,
+        "record_date": null
+      },
+      {
+        "end_date": "20250630",
+        "stk_div": 0.0,
+        "cash_div": 0.0,
+        "cash_div_tax": 0.0,
+        "record_date": null
+      },
+      {
+        "end_date": "20241231",
+        "stk_div": 0.0,
+        "cash_div": 0.0,
+        "cash_div_tax": 0.0,
+        "record_date": null
+      },
+      {
+        "end_date": "20241231",
+        "stk_div": 0.0,
+        "cash_div": 0.0,
+        "cash_div_tax": 0.0,
+        "record_date": null
+      },
+      {
+        "end_date": "20240630",
+        "stk_div": 0.0,
+        "cash_div": 0.0,
+        "cash_div_tax": 0.0,
+        "record_date": null
+      },
+      {
+        "end_date": "20231231",
+        "stk_div": 0.0,
+        "cash_div": 0.0,
+        "cash_div_tax": 0.1,
+        "record_date": null
+      },
+      {
+        "end_date": "20231231",
+        "stk_div": 0.0,
+        "cash_div": 0.0,
+        "cash_div_tax": 0.1,
+        "record_date": null
+      },
+      {
+        "end_date": "20231231",
+        "stk_div": 0.0,
+        "cash_div": 0.1,
+        "cash_div_tax": 0.1,
+        "record_date": "20240606"
+      },
+      {
+        "end_date": "20230630",
+        "stk_div": 0.0,
+        "cash_div": 0.0,
+        "cash_div_tax": 0.0,
+        "record_date": null
+      }
+    ]
+  }
+}

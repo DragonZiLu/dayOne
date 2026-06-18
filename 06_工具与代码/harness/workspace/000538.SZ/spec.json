@@ -1,0 +1,25 @@
+{
+  "ts_code": "000538.SZ",
+  "name": "云南白药",
+  "market": "主板",
+  "industry": "中成药",
+  "exchange": "SZ",
+  "focus_hints": [
+    "中成药行业景气度与周期位置",
+    "行业竞争格局与集中度趋势",
+    "公司核心竞争力与护城河",
+    "估值水平与安全边际"
+  ],
+  "report_dir": "A股/综合",
+  "created_at": "2026-06-14T12:38:51.115071",
+  "raw_stock_info": {
+    "ts_code": "000538.SZ",
+    "symbol": "000538",
+    "name": "云南白药",
+    "area": "云南",
+    "industry": "中成药",
+    "list_date": "19931215",
+    "market": "主板",
+    "list_status": "L"
+  }
+}

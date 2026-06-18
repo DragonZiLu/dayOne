@@ -1,0 +1,27 @@
+{
+  "ts_code": "511520.SH",
+  "name": "政金债ETF富国",
+  "asset_type": "fund",
+  "fund_type": "契约型开放式",
+  "invest_type": "被动指数型",
+  "market": "A股",
+  "management": "富国基金",
+  "industry": "契约型开放式",
+  "focus_hints": [
+    "费率水平（博格成本审计）",
+    "与基准/同类对比",
+    "管理人与策略稳定性",
+    "规模与流动性"
+  ],
+  "report_dir": "基金/其他",
+  "exchange": "OF",
+  "created_at": "2026-06-13T22:03:16.812242",
+  "raw_fund_info": {
+    "ts_code": "511520.SH",
+    "name": "政金债ETF富国",
+    "management": "富国基金",
+    "found_date": "20220819",
+    "invest_type": "被动指数型",
+    "type": "契约型开放式"
+  }
+}

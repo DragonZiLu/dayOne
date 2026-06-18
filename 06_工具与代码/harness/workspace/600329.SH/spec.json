@@ -1,0 +1,25 @@
+{
+  "ts_code": "600329.SH",
+  "name": "达仁堂",
+  "market": "主板",
+  "industry": "中成药",
+  "exchange": "SH",
+  "focus_hints": [
+    "中成药行业景气度与周期位置",
+    "行业竞争格局与集中度趋势",
+    "公司核心竞争力与护城河",
+    "估值水平与安全边际"
+  ],
+  "report_dir": "A股/综合",
+  "created_at": "2026-06-14T12:31:11.255503",
+  "raw_stock_info": {
+    "ts_code": "600329.SH",
+    "symbol": "600329",
+    "name": "达仁堂",
+    "area": "天津",
+    "industry": "中成药",
+    "list_date": "20010606",
+    "market": "主板",
+    "list_status": "L"
+  }
+}

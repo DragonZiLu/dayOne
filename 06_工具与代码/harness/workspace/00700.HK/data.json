@@ -1,0 +1,114 @@
+{
+  "ts_code": "00700.HK",
+  "market": "港股",
+  "fetch_time": "2026-06-12T14:16:27.023426",
+  "data_source": "AkShare",
+  "basic_info": {
+    "name": "腾讯控股有限公司",
+    "enname": "Tencent Holdings Limited",
+    "industry": "软件服务",
+    "list_date": "1999-11-23",
+    "employees": "87412",
+    "curr_type": "HKD",
+    "close": 462.2,
+    "trade_date": "2026-06-12",
+    "year_high": 677.7,
+    "year_low": 420.4,
+    "pe_ttm": 15.84,
+    "pb": 3.26,
+    "total_mv": 4164192885110.4,
+    "eps": 6.43,
+    "bps": 123.59,
+    "dps_ttm": 5.31,
+    "payout_ratio": 18.1,
+    "div_yield_ttm": 1.15
+  },
+  "financial_summary": {
+    "2025": {
+      "revenue": 751766000000.0,
+      "net_profit": 224842000000.0,
+      "roe": 21.13,
+      "gross_margin": 56.21,
+      "net_profit_margin": 30.57,
+      "debt_ratio": 39.13,
+      "eps": 24.75,
+      "bps": 126.72,
+      "ocf_per_share": 33.23,
+      "revenue_yoy": 13.86,
+      "profit_yoy": 15.85,
+      "roa": 11.77
+    },
+    "2024": {
+      "revenue": 660257000000.0,
+      "net_profit": 194073000000.0,
+      "roe": 21.78,
+      "gross_margin": 52.9,
+      "net_profit_margin": 29.76,
+      "debt_ratio": 40.83,
+      "eps": 20.94,
+      "bps": 106.89,
+      "ocf_per_share": 28.02,
+      "revenue_yoy": 8.41,
+      "profit_yoy": 68.44,
+      "roa": 11.56
+    }
+  },
+  "dividend_data": [
+    {
+      "fiscal_year": "2025",
+      "plan": "每股派港币5.3元",
+      "type": "年度分配",
+      "ex_date": "2026-05-15",
+      "pay_date": "2026-06-01"
+    },
+    {
+      "fiscal_year": "2024",
+      "plan": "每股派港币4.5元",
+      "type": "年度分配",
+      "ex_date": "2025-05-16",
+      "pay_date": "2025-05-30"
+    },
+    {
+      "fiscal_year": "2023",
+      "plan": "每股派港币3.4元",
+      "type": "年度分配",
+      "ex_date": "2024-05-17",
+      "pay_date": "2024-05-31"
+    },
+    {
+      "fiscal_year": "2022",
+      "plan": "每股派港币2.4元",
+      "type": "年度分配",
+      "ex_date": "2023-05-19",
+      "pay_date": "2023-06-05"
+    },
+    {
+      "fiscal_year": "2022",
+      "plan": "特殊说明:每10股分派1股美团B类普通股股份(相当于每股派18.13港元)",
+      "type": "特别分配",
+      "ex_date": "2023-01-05",
+      "pay_date": "2023-03-24"
+    },
+    {
+      "fiscal_year": "2021",
+      "plan": "每股派港币1.6元",
+      "type": "年度分配",
+      "ex_date": "2022-05-20",
+      "pay_date": "2022-06-06"
+    },
+    {
+      "fiscal_year": "2021",
+      "plan": "特殊说明:每21股腾讯股份分派1股京东集团A类普通股股份",
+      "type": "特别分配",
+      "ex_date": "2022-01-20",
+      "pay_date": "2022-03-25"
+    },
+    {
+      "fiscal_year": "2020",
+      "plan": "每股派港币1.6元",
+      "type": "年度分配",
+      "ex_date": "2021-05-24",
+      "pay_date": "2021-06-07"
+    }
+  ]
+}

@@ -1,0 +1,457 @@
+{
+  "ts_code": "600066.SH",
+  "fetch_time": "2026-06-14T11:01:36.306878",
+  "basic_info": {
+    "ts_code": "600066.SH",
+    "symbol": "600066",
+    "name": "宇通客车",
+    "area": "河南",
+    "industry": "汽车整车",
+    "list_date": "19970508",
+    "market": "主板",
+    "list_status": "L",
+    "trade_date": "20260612",
+    "pe_ttm": 11.701,
+    "pb": 5.4142,
+    "ps_ttm": 1.561,
+    "dv_ttm": 8.6655,
+    "total_mv": 6387214.6584,
+    "circ_mv": 6387214.6584
+  },
+  "financial_summary": {
+    "2020": {
+      "revenue": 21705048359.92,
+      "net_profit": 515990257.6,
+      "operate_profit": 303996008.26,
+      "total_profit": 347712999.23,
+      "ocf": 3568473337.85,
+      "capex": 957004349.81,
+      "fcf": 2611468988.04,
+      "total_assets": 33311872530.14,
+      "total_liab": 17869254952.84,
+      "total_equity": 15442617577.3,
+      "net_profit_margin": 2.38,
+      "roe": 3.34,
+      "debt_ratio": 53.64,
+      "ocf_to_np": 6.92
+    },
+    "2021": {
+      "revenue": 23233463181.86,
+      "net_profit": 613785285.74,
+      "operate_profit": 534986434.21,
+      "total_profit": 543457051.87,
+      "ocf": 716214713.08,
+      "capex": 691804187.45,
+      "fcf": 24410525.629999995,
+      "total_assets": 32165891031.43,
+      "total_liab": 16822769718.79,
+      "total_equity": 15343121312.64,
+      "net_profit_margin": 2.64,
+      "roe": 4.0,
+      "debt_ratio": 52.3,
+      "ocf_to_np": 1.17
+    },
+    "2022": {
+      "revenue": 21798960604.67,
+      "net_profit": 759142726.07,
+      "operate_profit": 705806432.82,
+      "total_profit": 707759599.25,
+      "ocf": 3253604803.54,
+      "capex": 975657927.93,
+      "fcf": 2277946875.61,
+      "total_assets": 29997592329.73,
+      "total_liab": 15401506730.39,
+      "total_equity": 14596085599.34,
+      "net_profit_margin": 3.48,
+      "roe": 5.2,
+      "debt_ratio": 51.34,
+      "ocf_to_np": 4.29
+    },
+    "2023": {
+      "revenue": 27041989494.57,
+      "net_profit": 1817084152.22,
+      "operate_profit": 2035887840.62,
+      "total_profit": 2078013269.97,
+      "ocf": 4716697728.17,
+      "capex": 567039081.24,
+      "fcf": 4149658646.9300003,
+      "total_assets": 30856955973.42,
+      "total_liab": 16800336311.87,
+      "total_equity": 14056619661.55,
+      "net_profit_margin": 6.72,
+      "roe": 12.93,
+      "debt_ratio": 54.45,
+      "ocf_to_np": 2.6
+    },
+    "2024": {
+      "revenue": 37217586604.07,
+      "net_profit": 4116194422.5,
+      "operate_profit": 4671563086.76,
+      "total_profit": 4722205203.63,
+      "ocf": 7210590343.82,
+      "capex": 695759304.83,
+      "fcf": 6514831038.99,
+      "total_assets": 32150894481.86,
+      "total_liab": 18493383044.78,
+      "total_equity": 13657511437.08,
+      "net_profit_margin": 11.06,
+      "roe": 30.14,
+      "debt_ratio": 57.52,
+      "ocf_to_np": 1.75
+    },
+    "2025": {
+      "revenue": 41426173982.34,
+      "net_profit": 5554481970.9,
+      "operate_profit": 6478302794.06,
+      "total_profit": 6518694617.9,
+      "ocf": 3196679778.25,
+      "capex": 729488117.06,
+      "fcf": 2467191661.19,
+      "total_assets": 32990246148.33,
+      "total_liab": 17145941097.75,
+      "total_equity": 15844305050.58,
+      "net_profit_margin": 13.41,
+      "roe": 35.06,
+      "debt_ratio": 51.97,
+      "ocf_to_np": 0.58
+    }
+  },
+  "dividend_data": [
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20251231",
+      "div_proc": "预案",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20251231",
+      "div_proc": "股东大会通过",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20251231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20250630",
+      "div_proc": "预案",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20250630",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20241231",
+      "div_proc": "预案",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20241231",
+      "div_proc": "股东大会通过",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20241231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20240930",
+      "div_proc": "预案",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20240930",
+      "div_proc": "股东大会通过",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20240930",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20240630",
+      "div_proc": "预案",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20231231",
+      "div_proc": "预案",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20231231",
+      "div_proc": "股东大会通过",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20231231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20230630",
+      "div_proc": "预案",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20221231",
+      "div_proc": "预案",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20221231",
+      "div_proc": "股东大会通过",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20221231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20220630",
+      "div_proc": "预案",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20211231",
+      "div_proc": "预案",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20211231",
+      "div_proc": "股东大会通过",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20211231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20210630",
+      "div_proc": "预案",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20201231",
+      "div_proc": "预案",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20201231",
+      "div_proc": "股东大会通过",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20201231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20200630",
+      "div_proc": "预案",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20191231",
+      "div_proc": "预案",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20191231",
+      "div_proc": "股东大会通过",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20191231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20190630",
+      "div_proc": "预案",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20181231",
+      "div_proc": "预案",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20181231",
+      "div_proc": "股东大会通过",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20181231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20180630",
+      "div_proc": "预案",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20171231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20161231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20151231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20141231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20131231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20121231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20111231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20101231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20091231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20081231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20071231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20061231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20051231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20041231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20031231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20011231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "20001231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "19981231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "19980630",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    },
+    {
+      "ts_code": "600066.SH",
+      "end_date": "19971231",
+      "div_proc": "实施",
+      "stk_bo_rate": null
+    }
+  ]
+}
