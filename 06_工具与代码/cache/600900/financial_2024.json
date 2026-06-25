@@ -1,0 +1,35 @@
+{
+  "ts_code": "600900.SH",
+  "year": 2024,
+  "income": {
+    "ts_code": "600900.SH",
+    "ann_date": "20250430",
+    "end_date": "20241231",
+    "total_revenue": 84491870566.52,
+    "revenue": 84491870566.52,
+    "oper_cost": 34528346186.67,
+    "operate_profit": 39645363016.09,
+    "total_profit": 38862377699.64,
+    "n_income_attr_p": 32496172808.65,
+    "end_date_str": "20241231"
+  },
+  "cashflow": {
+    "ts_code": "600900.SH",
+    "ann_date": "20250430",
+    "f_ann_date": "20250430",
+    "end_date": "20241231",
+    "n_cashflow_act": 59648468284.22,
+    "c_pay_acq_const_fiolta": 14420079512.74,
+    "end_date_str": "20241231"
+  },
+  "balance": {
+    "ts_code": "600900.SH",
+    "ann_date": "20250430",
+    "end_date": "20241231",
+    "total_assets": 566071979792.34,
+    "total_liab": 344116086078.58,
+    "total_hldr_eqy_inc_min_int": 221955893713.76,
+    "cap_rese": 63717681344.83,
+    "end_date_str": "20241231"
+  }
+}

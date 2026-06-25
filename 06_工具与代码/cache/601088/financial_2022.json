@@ -1,0 +1,35 @@
+{
+  "ts_code": "601088.SH",
+  "year": 2022,
+  "income": {
+    "ts_code": "601088.SH",
+    "ann_date": "20230325",
+    "end_date": "20221231",
+    "total_revenue": 344533000000.0,
+    "revenue": 344533000000.0,
+    "oper_cost": 210059000000.0,
+    "operate_profit": 98138000000.0,
+    "total_profit": 96247000000.0,
+    "n_income_attr_p": 69626000000.0,
+    "end_date_str": "20221231"
+  },
+  "cashflow": {
+    "ts_code": "601088.SH",
+    "ann_date": "20230325",
+    "f_ann_date": "20230325",
+    "end_date": "20221231",
+    "n_cashflow_act": 109734000000.0,
+    "c_pay_acq_const_fiolta": 28684000000.0,
+    "end_date_str": "20221231"
+  },
+  "balance": {
+    "ts_code": "601088.SH",
+    "ann_date": "20230325",
+    "end_date": "20221231",
+    "total_assets": 621701000000.0,
+    "total_liab": 162456000000.0,
+    "total_hldr_eqy_inc_min_int": 459245000000.0,
+    "cap_rese": 68014000000.0,
+    "end_date_str": "20221231"
+  }
+}

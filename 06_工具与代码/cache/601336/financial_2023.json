@@ -1,0 +1,35 @@
+{
+  "ts_code": "601336.SH",
+  "year": 2023,
+  "income": {
+    "ts_code": "601336.SH",
+    "ann_date": "20240328",
+    "end_date": "20231231",
+    "total_revenue": 71547000000.0,
+    "revenue": 71547000000.0,
+    "oper_cost": null,
+    "operate_profit": 5544000000.0,
+    "total_profit": 5515000000.0,
+    "n_income_attr_p": 8712000000.0,
+    "end_date_str": "20231231"
+  },
+  "cashflow": {
+    "ts_code": "601336.SH",
+    "ann_date": "20240328",
+    "f_ann_date": "20240328",
+    "end_date": "20231231",
+    "n_cashflow_act": 91548000000.0,
+    "c_pay_acq_const_fiolta": 2090000000.0,
+    "end_date_str": "20231231"
+  },
+  "balance": {
+    "ts_code": "601336.SH",
+    "ann_date": "20240328",
+    "end_date": "20231231",
+    "total_assets": 1403257000000.0,
+    "total_liab": 1298165000000.0,
+    "total_hldr_eqy_inc_min_int": 105092000000.0,
+    "cap_rese": 23979000000.0,
+    "end_date_str": "20231231"
+  }
+}
