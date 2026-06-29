@@ -7,6 +7,12 @@
   },
   {
     "ts_code": "601088.SH",
+    "end_date": "20251231",
+    "div_proc": "股东大会通过",
+    "stk_bo_rate": null
+  },
+  {
+    "ts_code": "601088.SH",
     "end_date": "20250630",
     "div_proc": "预案",
     "stk_bo_rate": null
