@@ -164,6 +164,12 @@ harness/
 | `baggers_screener.py` | ★ **100 Baggers 三层筛选器**（SQGLP框架，支持全A/ZZ800/自定义池） |
 | `financial_rigor.py` | ★ **金融数据精确验算**（市值验算/PE精算/多源交叉验证/Benford检测/三情景估值，移植自 ai-berkshire）|
 | `fetch_research_data.py` | 单只股票全量数据获取（基本信息+财报+估值+分红） |
+
+### 💹 Scripts — 估值工具
+
+| 工具 | 功能 |
+|:------|:------|
+| `dcf_valuation.py` | ★ **A股DCF估值引擎**（Damodaran体系：WACC/FCFF/TV/敏感性矩阵，7步完整计算）|
 | `extract_financial_data.py` | 深度财务数据提取 |
 | `extract_t1_financials.py` | T1 级别财务快照 |
 | `generate_moat_matrix.py` | 护城河分类矩阵生成 |
@@ -181,6 +187,7 @@ harness/
 | **买入前建立投资论文** | [`02_选股框架与工具/投资论文追踪模板（thesis-tracker）.md`](02_选股框架与工具/投资论文追踪模板（thesis-tracker）.md) |
 | **股价大涨/大跌快速归因** | [`02_选股框架与工具/股价异动快速归因模板（news-pulse）.md`](02_选股框架与工具/股价异动快速归因模板（news-pulse）.md) |
 | **市值/PE/FCF精确验算** | `python3 06_工具与代码/tushare_tools/financial_rigor.py verify-valuation ...` |
+| **DCF内在价值估算** | `python3 06_工具与代码/scripts/dcf_valuation.py --company XX --ticker 000000 --price 100 --shares 10 --debt 50 --equity-mkt 1000 --ebit 20 --capex 5 --da 3 --invested-capital 100` |
 | **筛选100倍股候选** | [`06_工具与代码/tushare_tools/baggers_screener.py`](06_工具与代码/tushare_tools/baggers_screener.py) → `python baggers_screener.py --pool zz800` |
 | 了解100倍股框架 | [`01_投资哲学体系/梅耶尔/100_Baggers_章节核心思想.md`](01_投资哲学体系/梅耶尔/100_Baggers_章节核心思想.md) |
 | 查某个大师的投资框架 | [`01_投资哲学体系/`](01_投资哲学体系/) → 选大师子目录 |
