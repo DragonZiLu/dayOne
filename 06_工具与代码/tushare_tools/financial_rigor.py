@@ -370,6 +370,140 @@ def three_scenario_valuation(current_price, current_eps, shares_billion,
 
 
 # ---------------------------------------------------------------------------
+# 7. Bilibili Two-Stage DCF (DAU cohort model + ARPU scenarios × WACC)
+# ---------------------------------------------------------------------------
+
+def bili_two_stage_dcf():
+    """两阶段 DCF — B站（升级版：每股 owner earnings 折现）。
+
+    相对初版的修正（来源：dayOne 哔哩哔哩深度调研 + 用户 SBC 讨论）：
+      - FCF 扣减 SBC（股权激励）→ owner earnings（巴菲特口径真实股东现金流）
+      - 股本因 SBC 年化稀释（dil = SBC/市值），按『每股』折现，反映净稀释
+    驱动逻辑、DAU 队列、ARPU 三情景、WACC 敏感性同前。
+    阶段一：2026-2033（8 年显式预测）；阶段二：永续（g_stable）
+    """
+    # ---- 基准（2025 实际，单位：亿 RMB，与深度调研报告分部一致）----
+    seg = {"ad": 100.6, "val": 119.3, "game": 63.9, "other": 19.7}
+    fcf0 = 60.0          # FCF ~60亿（经营现金流 71 - 少量 capex）
+    sbc0 = 11.71         # 2025 实际 SBC（亿 RMB，占营收 3.9%）
+    sbc_ratio_start = 0.039   # SBC/营收（2025）
+    sbc_ratio_end = 0.030     # 稳态缓降（营收增长摊薄占比）
+    net_cash = 241.0     # 净现金（现金及等价物等 - 有息负债，近似）
+    shares0 = 4.20       # 总股本（亿股）：陈睿 5253万股=12.5% 倒推 ≈4.20亿
+    cur_mktcap = 535.0   # 当前市值（亿 RMB，ADR $17.60 口径）
+    cur_price = cur_mktcap / shares0   # ~127 RMB/股
+
+    # 股本年化稀释率 ≈ SBC/市值（SBC 不花现金但增发股份）
+    dil = sbc0 / cur_mktcap   # ≈ 2.19%
+
+    # DAU 增速（队列模型 X=50%，已回测贴近实际 +8%）
+    dau_g = [0.080, 0.069, 0.064, 0.061, 0.059, 0.056, 0.054, 0.051]
+    years = len(dau_g)
+
+    # GDP 路径（名义，分情景递减）
+    gdp = {
+        "悲观": [0.035] * years,
+        "中性": [0.045, 0.045, 0.044, 0.043, 0.042, 0.040, 0.038, 0.035],
+        "乐观": [0.050, 0.050, 0.048, 0.046, 0.044, 0.042, 0.038, 0.035],
+    }
+    # 广告相对 DAU+GDP 的额外 ARPU 提升（加载率/eCPM 红利）
+    ad_up = {
+        "悲观": [0.0] * years,
+        "中性": [0.0] * years,                       # 恰好 = 用户的 DAU+GDP 假设
+        "乐观": [0.05, 0.05, 0.05, 0.05, 0.05, 0.025, 0.0, 0.0],
+    }
+    # 游戏增速
+    game_g = {"悲观": -0.05, "中性": 0.0, "乐观": 0.03}
+    # FCF 利润率（起步 20% → 稳态目标）
+    fcf_margin_end = {"悲观": 0.22, "中性": 0.25, "乐观": 0.28}
+    fcf_margin_start = 0.20
+
+    wacc_list = [0.08, 0.10, 0.12]
+    base_wacc = 0.12   # 基准折现率（用户判断 B站风险属性应要求 12% 回报补偿）
+    g_stable = 0.025   # 永续增速（≤名义GDP；DAU 终端~2% + 保守封顶）
+
+    scenarios = ["悲观", "中性", "乐观"]
+    results = {}
+    detail = {}
+    for sc in scenarios:
+        detail[sc] = []
+        for wacc in wacc_list:
+            s = dict(seg)
+            pv_ps = 0.0        # 每股 owner earnings 现值
+            oe_last = 0.0
+            ps_oe_last = 0.0
+            rev_series = []
+            for i in range(years):
+                g_ad = dau_g[i] + gdp[sc][i] + ad_up[sc][i]
+                s["ad"]    *= (1 + g_ad)
+                s["val"]   *= (1 + gdp[sc][i])
+                s["game"]  *= (1 + game_g[sc])
+                s["other"] *= (1 + gdp[sc][i])
+                rev = sum(s.values())
+                rev_series.append(rev)
+                margin = (fcf_margin_start
+                          + (fcf_margin_end[sc] - fcf_margin_start) * (i + 1) / years)
+                fcf = rev * margin
+                # SBC：随营收增长、占比缓降
+                sbc_ratio = (sbc_ratio_start
+                             + (sbc_ratio_end - sbc_ratio_start) * (i + 1) / years)
+                sbc = rev * sbc_ratio
+                oe = fcf - sbc          # owner earnings（总，亿）
+                oe_last = oe
+                # 每股折现（股本因 SBC 稀释）
+                shares_t = shares0 * (1 + dil) ** (i + 1)
+                ps_oe = oe / shares_t
+                ps_oe_last = ps_oe
+                pv_ps += ps_oe / ((1 + wacc) ** (i + 1))
+            # 终值（每股）
+            tv_ps = ps_oe_last * (1 + g_stable) / (wacc - g_stable) \
+                    / ((1 + wacc) ** years)
+            shares_end = shares0 * (1 + dil) ** years
+            per_share_nc = net_cash / shares_end
+            value_ps = pv_ps + tv_ps + per_share_nc
+            upside = value_ps / cur_price - 1
+            results[(sc, wacc)] = (value_ps, upside)
+            detail[sc].append((rev_series[-1], oe_last, shares_end))
+
+    # ---- 输出敏感性表 ----
+    print("=" * 78)
+    print("两阶段 DCF 敏感性表（升级版）— 哔哩哔哩 (BILI / 9626)")
+    print("=" * 78)
+    print("口径：每股 owner earnings = (FCF − SBC) / 股本(含 SBC 年稀释 ~2.2%)")
+    print("驱动：DAU 队列模型(X=50%) + 广告≈DAU+GDP + ARPU 三情景 × WACC")
+    print(f"基准：2025 营收 {sum(seg.values()):.1f}亿 / FCF {fcf0:.0f}亿 / "
+          f"SBC {sbc0:.2f}亿 / 净现金 {net_cash:.0f}亿 / "
+          f"市值 {cur_mktcap:.0f}亿 / 股本 {shares0:.2f}亿股")
+    print(f"阶段一 2026-2033（显式）| 阶段二 永续 g={g_stable*100:.1f}% | "
+          f"股本稀释率 {dil*100:.2f}%/年")
+    print()
+    hdr = f"  {'ARPU情景':8} | " + " | ".join(
+        (f"WACC={w*100:.0f}% (基准)" if w == base_wacc else f"WACC={w*100:.0f}%").center(34)
+        for w in wacc_list)
+    print(hdr)
+    print("  " + "-" * (8 + 3 + (37) * len(wacc_list)))
+    base_idx = wacc_list.index(base_wacc)
+    for sc in scenarios:
+        cells = []
+        for j, wacc in enumerate(wacc_list):
+            v, up = results[(sc, wacc)]
+            marker = "★" if wacc == base_wacc else " "
+            cells.append(f"{marker}每股{v:6.0f}元 上行{up*100:+5.0f}%")
+        print(f"  {sc:8} | " + " | ".join(c.center(34) for c in cells))
+    print()
+    print("  说明：每格 = 每股内在价值(RMB) / 相对当前股价上行%；★列=基准折现率 WACC=12%")
+    print(f"  当前股价 ≈ {cur_price:.0f} RMB/股（ADR $17.60 口径）")
+    print()
+    print("  各情景 2033(阶段一末, 基准 WACC=12%) 营收 / owner earnings / 终期股本：")
+    for sc in scenarios:
+        rev2033, oe2033, sh_end = detail[sc][base_idx]  # 基准列 WACC=12%
+        print(f"    {sc:8}: 营收 {rev2033:6.0f}亿   OE {oe2033:5.0f}亿   "
+              f"股本 {sh_end:.2f}亿股")
+    print()
+    print("  ✅ 模型可复现；DAU 路径、SBC 与 ARPU 假设见 dayOne 哔哩哔哩深度调研报告")
+
+
+# ---------------------------------------------------------------------------
 # CLI Entry Point
 # ---------------------------------------------------------------------------
 
@@ -431,6 +565,10 @@ Examples:
     ts.add_argument("--years", type=int, default=3)
     ts.add_argument("--currency", default="")
 
+    # bili-dcf
+    bd = sub.add_parser("bili-dcf",
+                        help="哔哩哔哩两阶段 DCF（DAU队列×ARPU三情景×WACC）")
+
     args = parser.parse_args()
 
     if args.command == "verify-market-cap":
@@ -452,6 +590,8 @@ Examples:
             args.growth[0], args.growth[1], args.growth[2],
             args.pe[0], args.pe[1], args.pe[2],
             args.years, args.currency)
+    elif args.command == "bili-dcf":
+        bili_two_stage_dcf()
     else:
         parser.print_help()
 

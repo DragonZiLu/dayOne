@@ -1,0 +1,49 @@
+{
+  "ts_code": "513530.SH",
+  "asset_type": "fund",
+  "fetch_time": "2026-07-11T21:27:07.151992",
+  "basic_info": {
+    "ts_code": "513530.SH",
+    "name": "华泰柏瑞中证港股通高股息投资ETF(QDII)",
+    "management": "华泰柏瑞基金管理有限公司",
+    "found_date": "20220408",
+    "invest_type": "被动指数型",
+    "type": "股票型",
+    "benchmark": "中证港股通高股息投资指数收益率×100%",
+    "purchase_fee": null,
+    "redeem_fee": null,
+    "m_fee": 0.5,
+    "c_fee": 0.1,
+    "ter": 0.6
+  },
+  "nav_data": [],
+  "nav_summary": {},
+  "portfolio": [],
+  "manager_info": [
+    {
+      "ts_code": "513530.SH",
+      "ann_date": "20220221",
+      "name": "何琦",
+      "gender": "M",
+      "birth_year": null,
+      "edu": "本科",
+      "nationality": "中国",
+      "begin_date": "20220408",
+      "end_date": "20251022",
+      "resume": "何琦先生,中国国籍,上海交通大学经济学学士。多年证券从业年限,曾任汇丰银行证券服务部证券结算师,2008年11月加入华泰柏瑞基金管理有限公司,曾任交易部高级交易员,海外投资部基金经理助理。"
+    },
+    {
+      "ts_code": "513530.SH",
+      "ann_date": "20220221",
+      "name": "李茜",
+      "gender": "F",
+      "birth_year": null,
+      "edu": "硕士",
+      "nationality": "中国",
+      "begin_date": "20220408",
+      "end_date": null,
+      "resume": "李茜女士，伦敦政治经济学院金融数学硕士。曾任职于上海市虹口区金融服务局。2015年3月加入华泰柏瑞基金管理有限公司，历任指数投资部助理研究员、研究员。"
+    }
+  ],
+  "share_history": []
+}
