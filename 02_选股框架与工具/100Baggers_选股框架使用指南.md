@@ -115,7 +115,7 @@ python baggers_screener.py --pool zz500 --min-rev-growth 0.20
 
 ```
 第1天：数据收集
-  ├── 运行 batch_reports.py 或 fetch_research_data.py 获取数据
+  ├── 运行 batch_reports.py 或 fetch.py --code <股票代码> 获取数据
   └── 阅读最近3年年报的"管理层讨论与分析"章节
 
 第2天：质性评估

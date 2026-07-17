@@ -164,7 +164,7 @@ harness/
 |:------|:------|
 | `baggers_screener.py` | ★ **100 Baggers 三层筛选器**（SQGLP框架，支持全A/ZZ800/自定义池） |
 | `financial_rigor.py` | ★ **金融数据精确验算**（市值验算/PE精算/多源交叉验证/Benford检测/三情景估值，移植自 ai-berkshire）|
-| `fetch_research_data.py` | 单只股票全量数据获取（基本信息+财报+估值+分红） |
+| `fetch.py` | ★ **单只股票全量数据获取（参数化）**：`python3 fetch.py --code 600276`，含年报/季报/分红/同行对比，替代原 28 个 fetch_*.py 副本 |
 
 ### 💹 Scripts — 估值工具
 

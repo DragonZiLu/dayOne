@@ -24,8 +24,8 @@ for ed in ['20230331','20240331','20250331','20260331']:
 
 # 2) 历年每股分红 (stk_div 税前)
 try:
-    dv = pro.stk_div(ts_code=ts_code, start_date='20191201', end_date='20261231',
-        fields='ts_code,end_date,stk_div,div_paydate,cash_div,tax_cut')
+    dv = pro.dividend(ts_code=ts_code,
+        fields='ts_code,end_date,stk_div,div_paydate,cash_div,cash_div_tax')
     print('\n=== STK_DIV (每股分红 税前) ===')
     if dv is not None and not dv.empty:
         dv = dv.copy()
