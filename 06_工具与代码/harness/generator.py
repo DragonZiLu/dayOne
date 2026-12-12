@@ -16,7 +16,9 @@ from datetime import datetime
 from typing import Dict, Any, Optional
 
 _HARNESS_DIR = Path(__file__).parent
+_TOOLS_DIR = _HARNESS_DIR.parent / "tushare_tools"
 sys.path.insert(0, str(_HARNESS_DIR))
+sys.path.insert(0, str(_TOOLS_DIR))
 
 from run_tushare import fetch_for_harness
 from llm_client import (
@@ -61,6 +63,18 @@ def run_sprint1(spec: Dict[str, Any], workspace_dir: Path) -> Dict[str, Any]:
         result["error"] = f"Tushare 失败: {e}"
         _save_sprint_result(result, stock_dir, "sprint1_done.json")
         return result
+
+    # Step 1.5: 生成 Stock X-Ray 定量透视卡（100% 物理只读扫描 a-quant 静态信号 + 本地缓存）
+    print("\n🔬 Step 1.5: 生成 Stock X-Ray 定量透视卡（只读扫描 a-quant 信号）...")
+    try:
+        from stock_xray import render_markdown as render_xray_md
+        xray_md = render_xray_md(ts_code)
+        xray_path = stock_dir / "xray_card.md"
+        xray_path.write_text(xray_md, encoding="utf-8")
+        result["xray_card"] = str(xray_path)
+        print(f"   ✅ Stock X-Ray 透视卡已保存: {xray_path.name}")
+    except Exception as e:
+        print(f"   ⚠️ Stock X-Ray 生成跳过: {e}")
 
     # Step 2: 写入系统 prompt
     write_system_prompt(stock_dir, "sprint1")
