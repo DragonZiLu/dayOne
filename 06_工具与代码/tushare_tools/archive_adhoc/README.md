@@ -2,11 +2,15 @@
 
 > 归档时间：2026-12-12
 
-本目录存放 2026 年 7–12 月期间为单只股票/单次专题临时编写的一次性脚本（`fetch_<代码>_*.py`、`analyze_<代码>_*.py`、`append_weekly_*.py`、`append_log_*.py`）。
+本目录存放 2026 年 7–12 月期间为单只股票/单次专题临时编写的一次性脚本：
+
+- 第一批（`fetch_<代码>_*.py`、`analyze_<代码>_*.py`、`append_weekly_*.py`、`append_log_*.py`）
+- 第二批（`calc_*.py`、`scan_*.py`、`csi_*.py`、`hk_metrics_*.py`、`valuation_*.py` 等单标的/单专题计算脚本）
 
 ## 约束
 
 - **不再维护**：这些脚本是历史分析过程的留痕，不作为工具链入口；新调研请复用根目录的 `fetch.py`、`tushare_helper.py`、`financial_rigor.py`。
+- **文档引用**：部分研报/复盘仍按旧路径引用归档脚本（如 `calc_xxx.py`），仅作方法溯源，不影响报告结论。
 - **运行方式**：脚本依赖 `tushare_tools/` 根目录模块（如 `tushare_helper`、`config`），在 `tushare_tools/` 下执行：
 
   ```bash
