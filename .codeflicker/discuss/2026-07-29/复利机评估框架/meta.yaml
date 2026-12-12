@@ -1,0 +1,37 @@
+# 元数据
+topic: "长坡厚雪复利机评估框架落地"
+created: 2026-07-29
+current_round: 4
+max_stale_rounds: 3
+
+decisions:
+  - id: D1
+    title: "框架定位为筛选前置漏斗，不做第六个大师框架"
+    status: confirmed
+    confirmed_at: 2
+    doc_path: null
+  - id: D2
+    title: "用闸门制替代 100 分加权打分"
+    status: confirmed
+    confirmed_at: 2
+    doc_path: "decisions/D01-闸门制替代加权打分.md"
+  - id: D3
+    title: "先做指标面板，暂不做过滤与权重（V0.1 闸门机制降级备用）"
+    status: confirmed
+    confirmed_at: 3
+    doc_path: "decisions/D02-先做指标面板不做过滤.md"
+  - id: D4
+    title: "A/B 模块按轻/中/重资产分别定档，分类用「投入资本/营收」量化"
+    status: confirmed
+    confirmed_at: 4
+    doc_path: "decisions/D03-分资产类型定档.md"
+  - id: D5
+    title: "两条 ROIC 口径纪律：核心经营利润 + max(0,NWC)"
+    status: confirmed
+    confirmed_at: 4
+    doc_path: "decisions/D03-分资产类型定档.md"
+  - id: D6
+    title: "V0.2 纯绝对分档（实测证伪：轻资产 ROIC 是重资产 3~5 倍）"
+    status: rejected
+    confirmed_at: 4
+    doc_path: "decisions/D03-分资产类型定档.md"
