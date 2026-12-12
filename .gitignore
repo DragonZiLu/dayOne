@@ -4,3 +4,33 @@
 **/.env
 # 允许模板文件被追踪
 !**/.env.template
+
+# ===== 通用忽略规则（全局生效，原先仅存在于子目录）=====
+# 系统与 IDE
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Python 缓存与虚拟环境
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+
+# 日志与临时文件
+*.log
+logs/
+*.tmp
+*.bak
+
+# 数据缓存与生成产物
+cache/
+06_工具与代码/cache/
+06_工具与代码/tushare_tools/output/
