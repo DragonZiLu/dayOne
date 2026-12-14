@@ -240,6 +240,7 @@ def analyze_local_cache(ts_code: str) -> Optional[Dict[str, Any]]:
 
         rev = inc.get("total_revenue") or inc.get("revenue")
         np_attr = inc.get("n_income_attr_p") or inc.get("net_profit")
+        dedt = fi.get("profit_dedt")
         ocf = cf.get("n_cashflow_act")
         capex = cf.get("c_pay_acq_const_fiolta")
         fcf = (ocf - capex) if (ocf is not None and capex is not None) else None
@@ -247,6 +248,7 @@ def analyze_local_cache(ts_code: str) -> Optional[Dict[str, Any]]:
         liab = bs.get("total_liab")
         cash = bs.get("money_cap")
         roe = fi.get("roe_dt") or fi.get("roe")
+        roic = fi.get("roic")
         if roe is not None:
             roes.append(float(roe))
 
@@ -268,11 +270,13 @@ def analyze_local_cache(ts_code: str) -> Optional[Dict[str, Any]]:
                 "year": y,
                 "rev_yi": round(rev / 1e8, 2) if rev is not None else None,
                 "np_yi": round(np_attr / 1e8, 2) if np_attr is not None else None,
+                "dedt_yi": round(dedt / 1e8, 2) if dedt is not None else None,
                 "ocf_yi": round(ocf / 1e8, 2) if ocf is not None else None,
                 "capex_yi": round(capex / 1e8, 2) if capex is not None else None,
                 "fcf_yi": round(fcf / 1e8, 2) if fcf is not None else None,
                 "cash_yi": round(cash / 1e8, 2) if cash is not None else None,
                 "roe_pct": round(float(roe), 2) if roe is not None else None,
+                "roic_pct": round(float(roic), 2) if roic is not None else None,
                 "debt_pct": round(float(debt_ratio), 2) if debt_ratio is not None else None,
                 "ocf_np": round(ocf_np, 2) if ocf_np is not None else None,
                 "accrual_pct": round(accrual * 100, 2) if accrual is not None else None,
@@ -294,6 +298,8 @@ def analyze_local_cache(ts_code: str) -> Optional[Dict[str, Any]]:
         else None
     )
 
+    forensics = _compute_forensics(annual, fina, quarterly)
+
     return {
         "basic": basic,
         "annual_rows": annual_rows,
@@ -301,6 +307,260 @@ def analyze_local_cache(ts_code: str) -> Optional[Dict[str, Any]]:
         "roe_std_5y": roe_std,
         "roe_stab5_proxy": roe_stab,
         "quarters": sorted(quarterly.keys()),
+        "forensics": forensics,
+    }
+
+
+def _num(d: Optional[Dict[str, Any]], key: str) -> float:
+    if not d:
+        return 0.0
+    v = d.get(key)
+    if v is None:
+        return 0.0
+    try:
+        f = float(v)
+        return 0.0 if (math.isnan(f) or math.isinf(f)) else f
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _compute_forensics(
+    annual: Dict[str, Any],
+    fina: Dict[str, Any],
+    quarterly: Dict[str, Any],
+) -> Optional[Dict[str, Any]]:
+    """计算 Penman 重构资产负债表 + 奥格尔/施利特/唐朝六维排雷体检 + 最新季报单季反解。"""
+    years = sorted(annual.keys())
+    if not years:
+        return None
+    latest_y = years[-1]
+    prev_y = years[-2] if len(years) >= 2 else None
+
+    inc_y = (annual.get(latest_y) or {}).get("income") or {}
+    bs_y = (annual.get(latest_y) or {}).get("balance") or {}
+    cf_y = (annual.get(latest_y) or {}).get("cashflow") or {}
+    fi_y = (fina.get(latest_y) or {}) if fina else {}
+
+    inc_py = ((annual.get(prev_y) or {}).get("income") or {}) if prev_y else {}
+    bs_py = ((annual.get(prev_y) or {}).get("balance") or {}) if prev_y else {}
+
+    # 优先检查是否有最新季报资产负债表，若无则用最新年报
+    q_keys = sorted(quarterly.keys())
+    latest_q = q_keys[-1] if q_keys else None
+    bs_q = ((quarterly.get(latest_q) or {}).get("balance") or {}) if latest_q else {}
+    bs_ref = bs_q if bs_q.get("total_assets") else bs_y
+    ref_period = latest_q if bs_q.get("total_assets") else f"{latest_y}年报"
+
+    # 1. Penman 资产负债表重构（基于最新资产负债表 bs_ref）
+    total_assets = _num(bs_ref, "total_assets")
+    cse = _num(bs_ref, "total_hldr_eqy_exc_min_int") or _num(bs_ref, "total_hldr_eqy_inc_min_int")
+    money_cap = _num(bs_ref, "money_cap")
+    trad_asset = _num(bs_ref, "trad_asset")
+    recv_fin = _num(bs_ref, "receiv_financing")
+    fa = money_cap + trad_asset + recv_fin  # 广义准现金与金融资产
+
+    st_borr = _num(bs_ref, "st_borr")
+    lt_borr = _num(bs_ref, "lt_borr")
+    due_1y = _num(bs_ref, "non_cur_liab_due_1y")
+    bond = _num(bs_ref, "bond_payable")
+    lease = _num(bs_ref, "lease_liab")
+    fo = st_borr + lt_borr + due_1y + bond + lease  # 有息负债合计
+
+    net_cash_broad = fa - fo  # 广义净现金（含理财与银票）
+    net_cash_strict = (money_cap + trad_asset) - fo  # 狭义净现金（不含银票）
+    nfo = fo - fa  # Penman 净金融负债
+    noa = cse + nfo  # Penman 净经营资产 (NOA = CSE + NFO)
+    interest_debt_ratio = (fo / total_assets * 100) if total_assets > 0 else 0.0
+    cash_asset_ratio = (money_cap / total_assets * 100) if total_assets > 0 else 0.0
+
+    # 上下游无息占款净额 = (应付账款+应付票据+合同负债+预收款) - (应收账款+应收票据+预付款)
+    upstream_float = (
+        _num(bs_ref, "acct_payable")
+        + _num(bs_ref, "notes_payable")
+        + _num(bs_ref, "contract_liab")
+        + _num(bs_ref, "adv_receipts")
+    )
+    downstream_tied = (
+        _num(bs_ref, "accounts_receiv")
+        + _num(bs_ref, "notes_receiv")
+        + _num(bs_ref, "prepayment")
+    )
+    net_op_float = upstream_float - downstream_tied
+
+    # 2. 六维排雷指标计算
+    # (1) 唐朝：存贷双高与现金利息率（用最新年报全年利息收入 / 货币资金）
+    int_inc_y = _num(inc_y, "fin_exp_int_inc")
+    cash_y = _num(bs_y, "money_cap")
+    cash_yield_pct = (int_inc_y / cash_y * 100) if (int_inc_y > 0 and cash_y > 0) else None
+    dual_high = (cash_asset_ratio > 20.0) and (interest_debt_ratio > 20.0)
+
+    # (2) 奥格尔：应收-营收剪刀差 & 存货-营收剪刀差（优先用最新年报同比，若有同季去年同期则兼算季报同比）
+    rev_y = _num(inc_y, "total_revenue") or _num(inc_y, "revenue")
+    rev_py = _num(inc_py, "total_revenue") or _num(inc_py, "revenue")
+    rev_yoy = ((rev_y / rev_py - 1.0) * 100) if (rev_y > 0 and rev_py > 0) else _num(fi_y, "or_yoy")
+
+    ar_y = _num(bs_y, "accounts_receiv")
+    ar_py = _num(bs_py, "accounts_receiv")
+    ar_yoy = ((ar_y / ar_py - 1.0) * 100) if (ar_y > 0 and ar_py > 0) else None
+    ar_rev_gap = (ar_yoy - rev_yoy) if (ar_yoy is not None and rev_yoy is not None) else None
+
+    inv_y = _num(bs_y, "inventories")
+    inv_py = _num(bs_py, "inventories")
+    inv_yoy = ((inv_y / inv_py - 1.0) * 100) if (inv_y > 0 and inv_py > 0) else None
+    inv_rev_gap = (inv_yoy - rev_yoy) if (inv_yoy is not None and rev_yoy is not None) else None
+
+    # 若最新季报有去年同季（如 2026Q3 与 2025Q3），计算最新季报剪刀差覆盖
+    q_compare_label = f"{latest_y}年报"
+    if latest_q and len(latest_q) == 6:
+        y_num = int(latest_q[:4])
+        q_tag = latest_q[4:]
+        yoy_q = f"{y_num - 1}{q_tag}"
+        if yoy_q in quarterly:
+            inc_qc = (quarterly[latest_q].get("income") or {})
+            inc_qp = (quarterly[yoy_q].get("income") or {})
+            bs_qc = (quarterly[latest_q].get("balance") or {})
+            bs_qp = (quarterly[yoy_q].get("balance") or {})
+            rq_c = _num(inc_qc, "total_revenue") or _num(inc_qc, "revenue")
+            rq_p = _num(inc_qp, "total_revenue") or _num(inc_qp, "revenue")
+            if rq_c > 0 and rq_p > 0:
+                rev_yoy = (rq_c / rq_p - 1.0) * 100
+                q_compare_label = f"{latest_q}同比"
+                if _num(bs_qc, "accounts_receiv") > 0 and _num(bs_qp, "accounts_receiv") > 0:
+                    ar_yoy = (_num(bs_qc, "accounts_receiv") / _num(bs_qp, "accounts_receiv") - 1.0) * 100
+                    ar_rev_gap = ar_yoy - rev_yoy
+                if _num(bs_qc, "inventories") > 0 and _num(bs_qp, "inventories") > 0:
+                    inv_yoy = (_num(bs_qc, "inventories") / _num(bs_qp, "inventories") - 1.0) * 100
+                    inv_rev_gap = inv_yoy - rev_yoy
+
+    # (3) 施利特：扣非净利占比与研发资本化
+    np_y = _num(inc_y, "n_income_attr_p") or _num(inc_y, "net_profit")
+    dedt_y = _num(fi_y, "profit_dedt")
+    dedt_ratio = (dedt_y / np_y * 100) if (dedt_y > 0 and np_y > 0) else None
+    rd_exp_y = _num(inc_y, "rd_exp")
+    rd_cap_b = _num(bs_ref, "r_and_d")
+    rd_ratio_rev = (rd_exp_y / rev_y * 100) if (rd_exp_y > 0 and rev_y > 0) else None
+
+    # (4) 唐朝：在建工程占总资产、商誉占净资产、(预付+其他应收)占总资产
+    cip_val = _num(bs_ref, "cip") or _num(bs_ref, "cip_total")
+    cip_ratio = (cip_val / total_assets * 100) if total_assets > 0 else 0.0
+    gw_val = _num(bs_ref, "goodwill")
+    gw_ratio = (gw_val / cse * 100) if cse > 0 else 0.0
+    oth_rcv_val = _num(bs_ref, "oth_receiv") or _num(bs_ref, "oth_rcv_total")
+    tunnel_val = _num(bs_ref, "prepayment") + oth_rcv_val
+    tunnel_ratio = (tunnel_val / total_assets * 100) if total_assets > 0 else 0.0
+
+    # 3. 最新季报单季反解（若存在同年上一季，如 2026Q3 与 2026Q2）
+    single_q = None
+    if latest_q and len(latest_q) == 6:
+        y_str = latest_q[:4]
+        q_tag = latest_q[4:]
+        prev_q_map = {"Q2": f"{y_str}Q1", "Q3": f"{y_str}Q2", "Q4": f"{y_str}Q3"}
+        prev_q = prev_q_map.get(q_tag)
+        inc_cur = (quarterly[latest_q].get("income") or {})
+        cf_cur = (quarterly[latest_q].get("cashflow") or {})
+        fi_cur = (quarterly[latest_q].get("fina") or {})
+        if q_tag == "Q1":
+            rev_sq = _num(inc_cur, "total_revenue") or _num(inc_cur, "revenue")
+            np_sq = _num(inc_cur, "n_income_attr_p") or _num(inc_cur, "net_profit")
+            dedt_sq = _num(fi_cur, "profit_dedt") or _num(fi_cur, "q_dtprofit")
+            ocf_sq = _num(cf_cur, "n_cashflow_act")
+            capex_sq = _num(cf_cur, "c_pay_acq_const_fiolta")
+            single_q = {
+                "label": f"{latest_q}单季",
+                "cum_label": latest_q,
+                "rev_cum_yi": round(rev_sq / 1e8, 2),
+                "np_cum_yi": round(np_sq / 1e8, 2),
+                "dedt_cum_yi": round(dedt_sq / 1e8, 2) if dedt_sq else None,
+                "ocf_cum_yi": round(ocf_sq / 1e8, 2),
+                "rev_sq_yi": round(rev_sq / 1e8, 2),
+                "np_sq_yi": round(np_sq / 1e8, 2),
+                "dedt_sq_yi": round(dedt_sq / 1e8, 2) if dedt_sq else None,
+                "ocf_sq_yi": round(ocf_sq / 1e8, 2),
+                "capex_sq_yi": round(capex_sq / 1e8, 2),
+                "fcf_sq_yi": round((ocf_sq - capex_sq) / 1e8, 2),
+                "q_sales_yoy": fi_cur.get("q_sales_yoy"),
+                "q_sales_qoq": fi_cur.get("q_sales_qoq"),
+                "q_profit_yoy": fi_cur.get("q_profit_yoy"),
+                "q_profit_qoq": fi_cur.get("q_profit_qoq"),
+            }
+        elif prev_q and prev_q in quarterly:
+            inc_prv = (quarterly[prev_q].get("income") or {})
+            cf_prv = (quarterly[prev_q].get("cashflow") or {})
+            fi_prv = (quarterly[prev_q].get("fina") or {})
+            rev_c = _num(inc_cur, "total_revenue") or _num(inc_cur, "revenue")
+            rev_p = _num(inc_prv, "total_revenue") or _num(inc_prv, "revenue")
+            np_c = _num(inc_cur, "n_income_attr_p") or _num(inc_cur, "net_profit")
+            np_p = _num(inc_prv, "n_income_attr_p") or _num(inc_prv, "net_profit")
+            dedt_c = _num(fi_cur, "profit_dedt")
+            dedt_p = _num(fi_prv, "profit_dedt")
+            ocf_c = _num(cf_cur, "n_cashflow_act")
+            ocf_p = _num(cf_prv, "n_cashflow_act")
+            capex_c = _num(cf_cur, "c_pay_acq_const_fiolta")
+            capex_p = _num(cf_prv, "c_pay_acq_const_fiolta")
+            dedt_sq_val = (
+                _num(fi_cur, "q_dtprofit")
+                if _num(fi_cur, "q_dtprofit") != 0
+                else ((dedt_c - dedt_p) if (dedt_c and dedt_p) else None)
+            )
+            single_q = {
+                "label": f"{latest_q}单季 (= {latest_q} - {prev_q})",
+                "cum_label": latest_q,
+                "rev_cum_yi": round(rev_c / 1e8, 2),
+                "np_cum_yi": round(np_c / 1e8, 2),
+                "dedt_cum_yi": round(dedt_c / 1e8, 2) if dedt_c else None,
+                "ocf_cum_yi": round(ocf_c / 1e8, 2),
+                "rev_sq_yi": round((rev_c - rev_p) / 1e8, 2),
+                "np_sq_yi": round((np_c - np_p) / 1e8, 2),
+                "dedt_sq_yi": round(dedt_sq_val / 1e8, 2) if dedt_sq_val else None,
+                "ocf_sq_yi": round((ocf_c - ocf_p) / 1e8, 2),
+                "capex_sq_yi": round((capex_c - capex_p) / 1e8, 2),
+                "fcf_sq_yi": round(((ocf_c - ocf_p) - (capex_c - capex_p)) / 1e8, 2),
+                "q_sales_yoy": fi_cur.get("q_sales_yoy"),
+                "q_sales_qoq": fi_cur.get("q_sales_qoq"),
+                "q_profit_yoy": fi_cur.get("q_profit_yoy"),
+                "q_profit_qoq": fi_cur.get("q_profit_qoq"),
+            }
+
+    return {
+        "ref_period": ref_period,
+        "latest_year": latest_y,
+        "total_assets_yi": round(total_assets / 1e8, 2),
+        "cse_yi": round(cse / 1e8, 2),
+        "fa_yi": round(fa / 1e8, 2),
+        "money_cap_yi": round(money_cap / 1e8, 2),
+        "trad_asset_yi": round(trad_asset / 1e8, 2),
+        "recv_fin_yi": round(recv_fin / 1e8, 2),
+        "fo_yi": round(fo / 1e8, 2),
+        "net_cash_strict_yi": round(net_cash_strict / 1e8, 2),
+        "net_cash_broad_yi": round(net_cash_broad / 1e8, 2),
+        "noa_yi": round(noa / 1e8, 2),
+        "interest_debt_ratio": round(interest_debt_ratio, 2),
+        "cash_asset_ratio": round(cash_asset_ratio, 2),
+        "upstream_float_yi": round(upstream_float / 1e8, 2),
+        "downstream_tied_yi": round(downstream_tied / 1e8, 2),
+        "net_op_float_yi": round(net_op_float / 1e8, 2),
+        "roe_y": round(_num(fi_y, "roe"), 2) if fi_y.get("roe") is not None else None,
+        "roe_dt_y": round(_num(fi_y, "roe_dt"), 2) if fi_y.get("roe_dt") is not None else None,
+        "roic_y": round(_num(fi_y, "roic"), 2) if fi_y.get("roic") is not None else None,
+        "cash_yield_pct": round(cash_yield_pct, 2) if cash_yield_pct is not None else None,
+        "dual_high": dual_high,
+        "q_compare_label": q_compare_label,
+        "rev_yoy": round(rev_yoy, 2) if rev_yoy is not None else None,
+        "ar_yoy": round(ar_yoy, 2) if ar_yoy is not None else None,
+        "ar_rev_gap": round(ar_rev_gap, 2) if ar_rev_gap is not None else None,
+        "inv_yoy": round(inv_yoy, 2) if inv_yoy is not None else None,
+        "inv_rev_gap": round(inv_rev_gap, 2) if inv_rev_gap is not None else None,
+        "dedt_ratio": round(dedt_ratio, 2) if dedt_ratio is not None else None,
+        "rd_exp_yi": round(rd_exp_y / 1e8, 2),
+        "rd_cap_yi": round(rd_cap_b / 1e8, 2),
+        "rd_ratio_rev": round(rd_ratio_rev, 2) if rd_ratio_rev is not None else None,
+        "cip_yi": round(cip_val / 1e8, 2),
+        "cip_ratio": round(cip_ratio, 2),
+        "gw_yi": round(gw_val / 1e8, 2),
+        "gw_ratio": round(gw_ratio, 2),
+        "tunnel_yi": round(tunnel_val / 1e8, 2),
+        "tunnel_ratio": round(tunnel_ratio, 2),
+        "single_q": single_q,
     }
 
 
@@ -360,6 +620,84 @@ def render_markdown(ts_code: str) -> str:
                 f"{r['capex_yi']} | **{r['fcf_yi']}** | {r['ocf_np']} | "
                 f"{r['roe_pct']}% | {r['debt_pct']}% | {acc_str} |"
             )
+
+        f = local.get("forensics")
+        if f:
+            lines += [
+                "",
+                f"### 3. 财报重构与排雷深度体检（Penman + O'glove + Schilit + 唐朝｜基准期：`{f['ref_period']}`）",
+                "",
+                "#### (1) Penman 资产负债表重构与产业链占款地位",
+                f"- **资金与真实杠杆**：货币资金 `{f['money_cap_yi']}亿` + 交易性金融资产 `{f['trad_asset_yi']}亿` + 银票(应收款项融资) `{f['recv_fin_yi']}亿` = **广义准现金(FA) `{f['fa_yi']}亿`**｜"
+                f"**有息负债合计(FO) `{f['fo_yi']}亿`**（真实有息负债率 **{f['interest_debt_ratio']}%**）→ "
+                f"**狭义净现金 `{f['net_cash_strict_yi']:+.2f}亿`** / **广义净现金 `{f['net_cash_broad_yi']:+.2f}亿`**。",
+                f"- **Penman 净经营资产 (NOA)**：归母净资产(CSE) `{f['cse_yi']}亿` + 净金融负债(NFO) `{-f['net_cash_broad_yi']:+.2f}亿` = **真正投入生意的净本金 `{f['noa_yi']}亿`**。",
+                f"- **上下游无息占款净额**：上游应付及预收 `{f['upstream_float_yi']}亿` − 下游应收及预付 `{f['downstream_tied_yi']}亿` = "
+                f"**`{f['net_op_float_yi']:+.2f}亿`**（{'🟢 强势白嫖上下游无息资金' if f['net_op_float_yi'] > 0 else '🟡 为上下游垫资运营'}）。",
+                f"- **ROIC vs ROE 穿透（{f['latest_year']}年报）**：`ROE = {f['roe_y']}%`（扣非 `{f['roe_dt_y']}%`） vs `ROIC = {f['roic_y']}%` "
+                f"（{'净现金充沛，高ROE由真实经营能力+无息占款驱动' if f['net_cash_strict_yi'] > 0 else '净负债经营，需关注有息债务成本对ROE的放大效应'}）。",
+                "",
+                "#### (2) 六维法务会计排雷红绿灯（唐朝 + 奥格尔 + 施利特）",
+                "",
+                "| 排雷维度 | 核心观测指标与最新读数 | 阈值护栏 | 诊断信号 | 理论来源 |",
+                "|:---|:---|:---:|:---:|:---|",
+            ]
+            # 1. 存贷双高
+            cy_str = f"{f['cash_yield_pct']}%" if f["cash_yield_pct"] is not None else "—"
+            if f["dual_high"] and (f["cash_yield_pct"] is not None and f["cash_yield_pct"] < 1.0):
+                sig1 = "🔴 高危(存贷双高+低息)"
+            elif f["dual_high"]:
+                sig1 = f"🟡 关注(双高但利息率{cy_str})"
+            else:
+                sig1 = "🟢 正常"
+            lines.append(
+                f"| **① 存贷双高与现金验真** | 现金占总资产 `{f['cash_asset_ratio']}%`｜有息债占总资产 `{f['interest_debt_ratio']}%`｜现金利息率 `{cy_str}` | 双高>20%且利息率<1% | {sig1} | 唐朝 |"
+            )
+            # 2. 应收剪刀差
+            if f["ar_rev_gap"] is not None:
+                sig2 = "🔴 高危(塞渠道/放宽信用)" if f["ar_rev_gap"] > 15 else ("🟡 关注" if f["ar_rev_gap"] > 5 else "🟢 正常")
+                ar_desc = f"`{f['q_compare_label']}`：应收增速 `{f['ar_yoy']:+.2f}%` − 营收增速 `{f['rev_yoy']:+.2f}%` = **`{f['ar_rev_gap']:+.2f}pp`**"
+            else:
+                sig2 = "—"
+                ar_desc = "无应收账款或无可比基期"
+            lines.append(f"| **② 应收-营收剪刀差** | {ar_desc} | 剪刀差 < +15pp | {sig2} | 奥格尔《盈利质量》 |")
+            # 3. 存货剪刀差
+            if f["inv_rev_gap"] is not None:
+                sig3 = "🔴 核查(备货vs滞销积压)" if f["inv_rev_gap"] > 15 else ("🟡 关注" if f["inv_rev_gap"] > 5 else "🟢 正常")
+                inv_desc = f"`{f['q_compare_label']}`：存货增速 `{f['inv_yoy']:+.2f}%` − 营收增速 `{f['rev_yoy']:+.2f}%` = **`{f['inv_rev_gap']:+.2f}pp`**"
+            else:
+                sig3 = "—"
+                inv_desc = "无存货或无可比基期"
+            lines.append(f"| **③ 存货-营收剪刀差** | {inv_desc} | 剪刀差 < +15pp | {sig3} | 奥格尔 / 彼得·林奇 |")
+            # 4. 扣非真实度
+            if f["dedt_ratio"] is not None:
+                sig4 = "🔴 偏低(依赖非经常损益)" if f["dedt_ratio"] < 70 else ("🟡 关注" if f["dedt_ratio"] < 85 else "🟢 正常")
+                dedt_desc = f"`{f['latest_year']}年报` 扣非/归母 = **`{f['dedt_ratio']}%`**｜研发费用 `{f['rd_exp_yi']}亿`（占营收 `{f['rd_ratio_rev']}%`）"
+            else:
+                sig4 = "—"
+                dedt_desc = f"研发费用 `{f['rd_exp_yi']}亿`"
+            lines.append(f"| **④ 扣非含金量与研发** | {dedt_desc} | 扣非占比 > 80% | {sig4} | 施利特《财务诡计》 |")
+            # 5. 在建工程与研发资本化
+            sig5 = "🔴 警惕" if (f["cip_ratio"] > 15 or f["rd_cap_yi"] > f["rd_exp_yi"] * 0.2) else ("🟡 关注" if f["cip_ratio"] > 10 else "🟢 正常")
+            lines.append(
+                f"| **⑤ 在建工程与资本化** | 在建工程 `{f['cip_yi']}亿`（占总资产 **`{f['cip_ratio']}%`**）｜开发支出挂账 `{f['rd_cap_yi']}亿` | 在建<15%且低资本化 | {sig5} | 唐朝 / 施利特 |"
+            )
+            # 6. 商誉与资金占用
+            sig6 = "🔴 高危" if (f["gw_ratio"] > 30 or f["tunnel_ratio"] > 10) else ("🟡 关注" if (f["gw_ratio"] > 15 or f["tunnel_ratio"] > 6) else "🟢 正常")
+            lines.append(
+                f"| **⑥ 商誉与掏空黑洞** | 商誉 `{f['gw_yi']}亿`（占净资产 **`{f['gw_ratio']}%`**）｜预付+其他应收 `{f['tunnel_yi']}亿`（占总资产 **`{f['tunnel_ratio']}%`**） | 商誉<30%｜占用<10% | {sig6} | 唐朝 / V3.3红线 |"
+            )
+
+            sq = f.get("single_q")
+            if sq:
+                lines += [
+                    "",
+                    f"#### (3) 最新季报单季自动反解（`{sq['label']}`）",
+                    f"- **累计（`{sq['cum_label']}`）**：营收 `{sq['rev_cum_yi']}亿`｜归母净利 `{sq['np_cum_yi']}亿`｜扣非净利 `{sq['dedt_cum_yi']}亿`｜OCF `{sq['ocf_cum_yi']}亿`",
+                    f"- **单季反解**：单季营收 **`{sq['rev_sq_yi']}亿`**（同比 `{sq['q_sales_yoy']}%` / 环比 `{sq['q_sales_qoq']}%`）｜"
+                    f"单季归母 **`{sq['np_sq_yi']}亿`**（同比 `{sq['q_profit_yoy']}%` / 环比 `{sq['q_profit_qoq']}%`）｜"
+                    f"单季扣非 **`{sq['dedt_sq_yi']}亿`**｜单季 OCF **`{sq['ocf_sq_yi']}亿`**｜单季 FCF **`{sq['fcf_sq_yi']}亿`**",
+                ]
     else:
         lines += [
             "",

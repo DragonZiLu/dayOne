@@ -56,7 +56,9 @@ REQUIRED = [
     ("数据/口径声明", r"口径[\s\S]{0,20}声明|口径与数据声明|数据与口径", False),
 ]
 
-MASTERS = ["费雪", "霍华德", "卡拉曼", "西格尔", "帕伯莱", "多尔西", "林奇", "邓普顿"]
+# 六大必需（CLAUDE.md §3.1 Step 4）+ 两位可选（哲学库有、但不在标准评分表内）
+MASTERS_REQUIRED = ["费雪", "霍华德", "卡拉曼", "西格尔", "帕伯莱", "多尔西"]
+MASTERS_OPTIONAL = ["林奇", "邓普顿"]
 
 # 章节出现顺序（按 §一~§十一 + 附录 A），出现逆序视为版式漂移
 ORDER = [
@@ -88,9 +90,12 @@ def lint(path: Path, warn_only: bool) -> tuple[bool, list[str], list[str]]:
         if not re.search(pattern, text, re.MULTILINE):
             (errors if required else warns).append(f"缺少：{name}")
 
-    for m in MASTERS:
+    for m in MASTERS_REQUIRED:
         if m not in text:
             errors.append(f"缺少大师框架：{m}")
+    for m in MASTERS_OPTIONAL:
+        if m not in text:
+            warns.append(f"未引用（可选）大师：{m}")
 
     # 顺序检查
     last_pos, last_name = -1, ""
@@ -125,16 +130,24 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="dayOne 调研报告版式检查器")
     ap.add_argument("paths", nargs="*", help="报告文件路径")
     ap.add_argument("--recent", help="检查含该年月（如 202612）的全部深度调研")
+    ap.add_argument("--v33", action="store_true", help="仅检查声明为 V3.3 决策增强版的新报告（老报告不追溯）")
     ap.add_argument("--all", action="store_true", help="检查全部深度调研报告")
     ap.add_argument("--warn-only", action="store_true", help="只报告不阻断（退出码恒为 0）")
     args = ap.parse_args()
 
     files: list[Path] = [Path(p) for p in args.paths]
-    if args.all or args.recent:
+    if args.all or args.recent or args.v33:
         pattern = "*_深度调研_*.md"
         for f in sorted(_REPORT_DIR.rglob(pattern)):
             if args.recent and args.recent not in f.name:
                 continue
+            if args.v33:
+                try:
+                    txt = f.read_text(encoding="utf-8")
+                except Exception:
+                    continue
+                if "Stock X-Ray" not in txt or "## 🚦" not in txt:
+                    continue
             files.append(f)
     if not files:
         print("没有找到待检查的报告。用法: report_lint.py <报告.md> | --recent 202612 | --all")

@@ -1,7 +1,28 @@
-# 📚 DayOne — 投资研究知识库
+# 🏛️ DayOne — 个股深度投研工作台（Single-Stock Research Workbench）
 
-> 个人投资研究体系、市场调研与自动化工具集合  
-> 核心投资取向：价值投资，偏好高 FCF/高 ROE/宽护城河企业，关注红利与成长的平衡
+> **项目定位**：人机协同（Human-in-the-Loop）的**个股深度投研与决策工作台**  
+> **双核分工**：`a-quant` 负责**横向全市场多因子实验与信号产线**（只读底座） $\leftrightarrow$ `dayOne` 负责**纵向单票深度穿透、财报四镜排雷、八维大师定价与买后机械证伪跟踪**  
+> **核心投资取向**：价值投资，偏好高真实 FCF/EV、高 ROIC（Penman `RNOA`）、宽护城河（二元准入门槛）与高股东回报（分红+注销式回购）
+
+---
+
+## ⚡ 工作台快速启动（Workbench CLI）
+
+```bash
+# 1. 查看工作台当前状态（V3.3 标杆报告库、近期研究日志、6 步流水线工具自检）
+python3 06_工具与代码/workbench.py status
+
+# 2. Step 1 一键拉取个股最新财报 + 生成 Stock X-Ray 四镜穿透卡（A股/港股通用）
+python3 06_工具与代码/workbench.py prep 300750.SZ --peers 002594.SZ 300014.SZ 300274.SZ
+
+# 3. 秒级运行单票/多票 Stock X-Ray 定量透视（a-quant L1~L5 信号 + Penman 重构 + 六维排雷 + 单季反解）
+python3 06_工具与代码/workbench.py xray 300750.SZ 000333.SZ 000651.SZ
+
+# 4. Step 5 报告归档前版式硬约束门禁自检（FAIL 不予归档）
+python3 06_工具与代码/workbench.py lint --v33
+```
+
+**AI 对话一键触发**：直接对 Agent 说 **「研究 XX」**，即自动触发 `CLAUDE.md` §3.1 定义的 **6 步标准投研流水线**。
 
 ---
 
@@ -10,12 +31,12 @@
 ```
 dayOne/
 │
+├── ⚙️ 06_工具与代码/       ← 【工作台引擎】workbench.py / stock_xray.py / fetch.py / financial_rigor.py / report_lint.py
+├── 🔧 02_选股框架与工具/   ← 【工作台协议】V3.3 决策增强模板 + 财报四镜排雷指南 + a-quant 实证先验护栏 + 系统动力学
 ├── 🧠 01_投资哲学体系/     ← 17 位投资大师/思想体系整理 + 跨框架评估
-├── 🔧 02_选股框架与工具/   ← 可复用的分析模板和筛选方法论
 ├── 📊 03_市场调研/         ← 个股 & 行业调研报告（~300+ 篇）
 ├── 🏭 04_行业与专题研究/   ← 行业深度、宏观政策、专题分析
 ├── 📝 05_学习与复盘/       ← 读书计划、案例复盘、研究日志
-├── ⚙️ 06_工具与代码/       ← 自动化研报系统 + Tushare 数据工具
 │
 ├── CLAUDE.md                 ← AI Agent 操作手册（唯一正文）
 ├── AGENTS.md / CODEBUDDY.md  ← 指向 CLAUDE.md 的软链接

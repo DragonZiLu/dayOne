@@ -15,6 +15,7 @@
 """
 import sys
 import json
+import math
 import argparse
 import time
 from pathlib import Path
@@ -30,19 +31,40 @@ from tushare_helper import (
 )
 
 # ---- 字段定义（集中管理，避免各脚本字段漂移）----
-INCOME_FIELDS = 'ts_code,ann_date,end_date,total_revenue,revenue,oper_cost,operate_profit,total_profit,net_profit,n_income_attr_p,sell_exp,admin_exp,fin_exp'
-CASHFLOW_FIELDS = 'ts_code,ann_date,end_date,n_cashflow_act,c_pay_acq_const_fiolta'
-BALANCE_FIELDS = 'ts_code,ann_date,end_date,total_assets,total_liab,total_hldr_eqy_inc_min_int,money_cap,accounts_receiv,debt_to_assets'
-FINA_FIELDS = 'ts_code,ann_date,end_date,roe,roe_dt,roa,eps,bps,dividend,netprofit_yoy,netprofit_margin,grossprofit_margin,debt_to_assets,current_ratio,quick_ratio,ebit_interest_cover,ocf_to_revenue'
+INCOME_FIELDS = (
+    'ts_code,ann_date,end_date,total_revenue,revenue,oper_cost,operate_profit,'
+    'total_profit,income_tax,net_profit,n_income_attr_p,sell_exp,admin_exp,rd_exp,'
+    'fin_exp,fin_exp_int_exp,fin_exp_int_inc,assets_impair_loss,credit_impair_loss'
+)
+CASHFLOW_FIELDS = (
+    'ts_code,ann_date,end_date,n_cashflow_act,c_pay_acq_const_fiolta,'
+    'c_fr_sale_sg,c_inf_fr_operate_a,c_paid_to_for_empl,c_paid_for_taxes'
+)
+BALANCE_FIELDS = (
+    'ts_code,ann_date,end_date,total_assets,total_liab,'
+    'total_hldr_eqy_inc_min_int,total_hldr_eqy_exc_min_int,'
+    'money_cap,trad_asset,notes_receiv,accounts_receiv,receiv_financing,'
+    'prepayment,oth_receiv,oth_rcv_total,inventories,cip,cip_total,fix_assets,fix_assets_total,intan_assets,r_and_d,goodwill,'
+    'st_borr,lt_borr,non_cur_liab_due_1y,bond_payable,lease_liab,'
+    'acct_payable,notes_payable,adv_receipts,contract_liab,debt_to_assets'
+)
+FINA_FIELDS = (
+    'ts_code,ann_date,end_date,roe,roe_dt,roa,roic,eps,bps,profit_dedt,dividend,'
+    'or_yoy,netprofit_yoy,dt_netprofit_yoy,netprofit_margin,grossprofit_margin,'
+    'debt_to_assets,current_ratio,quick_ratio,ebit_interest_cover,ocf_to_revenue,'
+    'assets_turn,inv_turn,ar_turn,q_sales_yoy,q_sales_qoq,q_dtprofit,q_profit_yoy,q_profit_qoq'
+)
 
 
 def _to_native(v):
     """numpy / pandas 标量转原生类型，便于 json 序列化。"""
     if hasattr(v, 'item'):
         try:
-            return v.item()
+            v = v.item()
         except Exception:
-            return v
+            pass
+    if isinstance(v, float) and (math.isnan(v) or math.isinf(v)):
+        return None
     return v
 
 
@@ -51,7 +73,7 @@ def _row_to_dict(row):
 
 
 def _pick_period(df, end_date):
-    """从报表 df 中选出指定 end_date(YYYYMMDD) 的最新公告行。"""
+    """从报表 df 中选出指定 end_date(YYYYMMDD) 的最新公告行（合并同日多条记录的非空字段）。"""
     if df is None or df.empty:
         return None
     d = df.copy()
@@ -60,7 +82,8 @@ def _pick_period(df, end_date):
     if rows.empty:
         return None
     rows = rows.sort_values('ann_date', ascending=False)
-    return _row_to_dict(rows.iloc[0])
+    merged = rows.bfill().iloc[0]
+    return _row_to_dict(merged)
 
 
 def _fetch_period(pro, ts_code, year, end_date, fields):
@@ -111,7 +134,7 @@ def fetch_years(pro, ts_code, years):
 
 
 def fetch_quarters(pro, ts_code, quarters):
-    """取季报(含去年同季用于同比)。返回 {'YYYYQn': {...}}。"""
+    """取季报(含去年同季用于同比 + 季报期 fina_indicator)。返回 {'YYYYQn': {...}}。"""
     result = {}
     for q_end in quarters:
         year = int(q_end[:4])
@@ -119,8 +142,14 @@ def fetch_quarters(pro, ts_code, quarters):
         inc = _fetch_period(pro, ts_code, year, q_end, INCOME_FIELDS)
         cf = _fetch_period(pro, ts_code, year, q_end, CASHFLOW_FIELDS)
         bal = _fetch_period(pro, ts_code, year, q_end, BALANCE_FIELDS)
+        fina = None
+        try:
+            df_fi = pro.fina_indicator(ts_code=ts_code, period=q_end, fields=FINA_FIELDS)
+            fina = _pick_period(df_fi, q_end)
+        except Exception:
+            fina = None
         label = _q_label(q_end)
-        result[label] = {'income': inc, 'cashflow': cf, 'balance': bal}
+        result[label] = {'income': inc, 'cashflow': cf, 'balance': bal, 'fina': fina}
         if inc:
             print(f"    {label}: 营收={_yi(inc.get('revenue'))} 归母净利={_yi(inc.get('n_income_attr_p'))}")
     return result
@@ -132,11 +161,12 @@ def fetch_fina_indicator(pro, ts_code, years):
     for year in years:
         rate_limit_wait()
         try:
-            df = pro.fina_indicator(ts_code=ts_code, period=f"{year}1231", fields=FINA_FIELDS)
-            if df is not None and not df.empty:
-                row = df.iloc[0]
-                result[str(year)] = _row_to_dict(row)
-                print(f"    {year} 指标: ROE={row.get('roe')} 负债率={row.get('debt_to_assets')}")
+            end_date = f"{year}1231"
+            df = pro.fina_indicator(ts_code=ts_code, period=end_date, fields=FINA_FIELDS)
+            picked = _pick_period(df, end_date)
+            if picked:
+                result[str(year)] = picked
+                print(f"    {year} 指标: ROE={picked.get('roe')} ROIC={picked.get('roic')} 负债率={picked.get('debt_to_assets')}")
         except Exception as e:
             print(f"  ⚠️ fina_indicator {year}: {e}")
     return result
