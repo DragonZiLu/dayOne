@@ -12,7 +12,7 @@ import akshare as ak
 import pandas as pd
 
 CACHE_DIR = Path(__file__).resolve().parent / "cache"
-CACHE_DIR.mkdir(exist_ok=True)
+CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 STOCK = sys.argv[1] if len(sys.argv) > 1 else "01364"
 NAME = sys.argv[2] if len(sys.argv) > 2 else STOCK

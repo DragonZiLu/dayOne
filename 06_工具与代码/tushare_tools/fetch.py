@@ -38,13 +38,15 @@ INCOME_FIELDS = (
 )
 CASHFLOW_FIELDS = (
     'ts_code,ann_date,end_date,n_cashflow_act,c_pay_acq_const_fiolta,'
-    'c_fr_sale_sg,c_inf_fr_operate_a,c_paid_to_for_empl,c_paid_for_taxes'
+    'c_fr_sale_sg,c_inf_fr_operate_a,c_paid_to_for_empl,c_paid_for_taxes,'
+    'depr_fa_coga_dpba,amort_intang_assets,lt_amort_deferred_exp'
 )
 BALANCE_FIELDS = (
     'ts_code,ann_date,end_date,total_assets,total_liab,'
+    'total_cur_assets,total_cur_liab,'
     'total_hldr_eqy_inc_min_int,total_hldr_eqy_exc_min_int,'
     'money_cap,trad_asset,notes_receiv,accounts_receiv,receiv_financing,'
-    'prepayment,oth_receiv,oth_rcv_total,inventories,cip,cip_total,fix_assets,fix_assets_total,intan_assets,r_and_d,goodwill,'
+    'prepayment,oth_receiv,oth_rcv_total,inventories,cip,cip_total,fix_assets,fix_assets_total,intan_assets,r_and_d,goodwill,produce_bio_assets,treasury_share,'
     'st_borr,lt_borr,non_cur_liab_due_1y,bond_payable,lease_liab,'
     'acct_payable,notes_payable,adv_receipts,contract_liab,debt_to_assets'
 )

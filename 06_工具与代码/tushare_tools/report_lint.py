@@ -80,6 +80,17 @@ PLACEHOLDERS = ["＿＿", "____", "TBD", "待补", "待填", "此处填", "（�
 MIN_CHARS = 6000
 MIN_YI = 10  # 至少出现 10 次「亿」，防止空泛报告
 
+# 2026-12-16 起新增的第四节「资本配置与迂回生产」模块。
+# 老报告不追溯：仅当报告分析基准日 >= 2026-12-16，或其正文已声明采用
+# 「迂回生产 / 五去向 / 终审诊断卡」新结构时才强制检查，否则仅列为警告。
+REQUIRED_V34 = [
+    ("五去向增量资本配置解剖", r"五去向", True),
+    ("行业资本周期象限（CCI × ΔHHI）", r"CCI[\s\S]{0,30}(象限|ΔHHI)|资本周期象限", True),
+    ("六道生死硬闸", r"六道生死硬闸", True),
+    ("资本配置终审诊断卡", r"终审诊断卡|One-Page Scorecard", True),
+]
+V34_EFFECTIVE_DATE = "2026-12-16"
+
 
 def lint(path: Path, warn_only: bool) -> tuple[bool, list[str], list[str]]:
     text = path.read_text(encoding="utf-8")
@@ -89,6 +100,22 @@ def lint(path: Path, warn_only: bool) -> tuple[bool, list[str], list[str]]:
     for name, pattern, required in REQUIRED:
         if not re.search(pattern, text, re.MULTILINE):
             (errors if required else warns).append(f"缺少：{name}")
+
+    # 第四节新结构：按分析基准日或显式声明决定是否强制
+    date_match = re.search(r"基准日[：:\s]*(\d{4}-\d{2}-\d{2})", text)
+    report_date = date_match.group(1) if date_match else ""
+    enforce_v34 = (
+        report_date >= V34_EFFECTIVE_DATE
+        or "迂回生产" in text
+        or "五去向" in text
+        or "终审诊断卡" in text
+    )
+    for name, pattern, _ in REQUIRED_V34:
+        if not re.search(pattern, text, re.MULTILINE):
+            if enforce_v34:
+                errors.append(f"缺少：{name}（2026-12-16 起新版第四节）")
+            else:
+                warns.append(f"缺少（旧版豁免）：{name}")
 
     for m in MASTERS_REQUIRED:
         if m not in text:

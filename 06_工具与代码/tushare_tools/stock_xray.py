@@ -388,11 +388,20 @@ def _compute_forensics(
     net_op_float = upstream_float - downstream_tied
 
     # 2. 六维排雷指标计算
-    # (1) 唐朝：存贷双高与现金利息率（用最新年报全年利息收入 / 货币资金）
+    # (1) 唐朝：存贷双高、现金利息率与 ★★E1b 高息假现金锁（净财务费用 / 货币资金）
     int_inc_y = _num(inc_y, "fin_exp_int_inc")
+    fin_exp_y = _num(inc_y, "fin_exp")
     cash_y = _num(bs_y, "money_cap")
     cash_yield_pct = (int_inc_y / cash_y * 100) if (int_inc_y > 0 and cash_y > 0) else None
+    fin_exp_cash_pct = (fin_exp_y / cash_y * 100) if cash_y > 0 else None
+    ocf_y = _num(cf_y, "n_cashflow_act")
+    np_y_raw = _num(inc_y, "n_income_attr_p") or _num(inc_y, "net_profit")
     dual_high = (cash_asset_ratio > 20.0) and (interest_debt_ratio > 20.0)
+    e1b_flag = bool(
+        dual_high
+        and (fin_exp_cash_pct is not None and fin_exp_cash_pct >= 3.0)
+        and (ocf_y < np_y_raw)
+    )
 
     # (2) 奥格尔：应收-营收剪刀差 & 存货-营收剪刀差（优先用最新年报同比，若有同季去年同期则兼算季报同比）
     rev_y = _num(inc_y, "total_revenue") or _num(inc_y, "revenue")
@@ -448,6 +457,48 @@ def _compute_forensics(
     oth_rcv_val = _num(bs_ref, "oth_receiv") or _num(bs_ref, "oth_rcv_total")
     tunnel_val = _num(bs_ref, "prepayment") + oth_rcv_val
     tunnel_ratio = (tunnel_val / total_assets * 100) if total_assets > 0 else 0.0
+
+    # (5) 资本配置与迂回生产指标：EQ_PEAK_RATIO / BLCF3ADV / 研发资本化率 / 盈利周期×CapEx
+    eq_hist = []
+    np_hist = []
+    ocf_hist = []
+    for yy in years:
+        b_i = (annual.get(yy) or {}).get("balance") or {}
+        i_i = (annual.get(yy) or {}).get("income") or {}
+        c_i = (annual.get(yy) or {}).get("cashflow") or {}
+        eq_i = _num(b_i, "total_hldr_eqy_exc_min_int") or _num(b_i, "total_hldr_eqy_inc_min_int")
+        if eq_i > 0:
+            eq_hist.append(eq_i)
+        np_i = _num(i_i, "n_income_attr_p") or _num(i_i, "net_profit")
+        np_hist.append(np_i)
+        if (annual.get(yy) or {}).get("cashflow"):
+            ocf_hist.append(_num(c_i, "n_cashflow_act"))
+
+    eq_peak = max(eq_hist) if eq_hist else 0.0
+    eq_peak_ratio = (cse / eq_peak * 100) if (cse > 0 and eq_peak > 0) else None
+    cfo_neg_3y = sum(1 for x in ocf_hist[-3:] if x < 0) if ocf_hist else 0
+    rd_total = rd_exp_y + rd_cap_b
+    rd_cap_ratio = (rd_cap_b / rd_total * 100) if rd_total > 0 else 0.0
+
+    capex_y = _num(cf_y, "c_pay_acq_const_fiolta")
+    da_y = (
+        _num(cf_y, "depr_fa_coga_dpba")
+        + _num(cf_y, "amort_intang_assets")
+        + _num(cf_y, "lt_amort_deferred_exp")
+    )
+    capex_da = (capex_y / da_y) if (capex_y > 0 and da_y > 0) else None
+    capex_ocf = (capex_y / ocf_y * 100) if (capex_y > 0 and ocf_y > 0) else None
+    np_5y = np_hist[-5:] if len(np_hist) >= 2 else np_hist
+    np_pct_5y = (
+        sum(1 for x in np_5y if x <= np_y_raw) / len(np_5y) * 100
+        if np_5y
+        else None
+    )
+    np_prev = (_num(inc_py, "n_income_attr_p") or _num(inc_py, "net_profit")) if inc_py else 0.0
+    np_yoy = ((np_y_raw / np_prev - 1.0) * 100) if (np_prev > 0 and np_y_raw != 0) else _num(fi_y, "netprofit_yoy")
+    top_drop_phase = bool(
+        (np_pct_5y is not None and np_pct_5y >= 67.0) and (np_yoy is not None and np_yoy <= 0.0)
+    )
 
     # 3. 最新季报单季反解（若存在同年上一季，如 2026Q3 与 2026Q2）
     single_q = None
@@ -543,7 +594,9 @@ def _compute_forensics(
         "roe_dt_y": round(_num(fi_y, "roe_dt"), 2) if fi_y.get("roe_dt") is not None else None,
         "roic_y": round(_num(fi_y, "roic"), 2) if fi_y.get("roic") is not None else None,
         "cash_yield_pct": round(cash_yield_pct, 2) if cash_yield_pct is not None else None,
+        "fin_exp_cash_pct": round(fin_exp_cash_pct, 2) if fin_exp_cash_pct is not None else None,
         "dual_high": dual_high,
+        "e1b_flag": e1b_flag,
         "q_compare_label": q_compare_label,
         "rev_yoy": round(rev_yoy, 2) if rev_yoy is not None else None,
         "ar_yoy": round(ar_yoy, 2) if ar_yoy is not None else None,
@@ -553,6 +606,7 @@ def _compute_forensics(
         "dedt_ratio": round(dedt_ratio, 2) if dedt_ratio is not None else None,
         "rd_exp_yi": round(rd_exp_y / 1e8, 2),
         "rd_cap_yi": round(rd_cap_b / 1e8, 2),
+        "rd_cap_ratio": round(rd_cap_ratio, 2),
         "rd_ratio_rev": round(rd_ratio_rev, 2) if rd_ratio_rev is not None else None,
         "cip_yi": round(cip_val / 1e8, 2),
         "cip_ratio": round(cip_ratio, 2),
@@ -560,6 +614,13 @@ def _compute_forensics(
         "gw_ratio": round(gw_ratio, 2),
         "tunnel_yi": round(tunnel_val / 1e8, 2),
         "tunnel_ratio": round(tunnel_ratio, 2),
+        "eq_peak_ratio": round(eq_peak_ratio, 2) if eq_peak_ratio is not None else None,
+        "cfo_neg_3y": cfo_neg_3y,
+        "capex_da": round(capex_da, 2) if capex_da is not None else None,
+        "capex_ocf": round(capex_ocf, 1) if capex_ocf is not None else None,
+        "np_pct_5y": round(np_pct_5y, 1) if np_pct_5y is not None else None,
+        "np_yoy": round(np_yoy, 2) if np_yoy is not None else None,
+        "top_drop_phase": top_drop_phase,
         "single_q": single_q,
     }
 
@@ -644,14 +705,17 @@ def render_markdown(ts_code: str) -> str:
             ]
             # 1. 存贷双高
             cy_str = f"{f['cash_yield_pct']}%" if f["cash_yield_pct"] is not None else "—"
-            if f["dual_high"] and (f["cash_yield_pct"] is not None and f["cash_yield_pct"] < 1.0):
-                sig1 = "🔴 高危(存贷双高+低息)"
+            fe_str = f"{f['fin_exp_cash_pct']:+.2f}%" if f.get("fin_exp_cash_pct") is not None else "—"
+            if f.get("e1b_flag") or (f["dual_high"] and (f["cash_yield_pct"] is not None and f["cash_yield_pct"] < 1.0)):
+                sig1 = "🔴 高危(★★E1b高息假现金/低息双高)"
+            elif f["dual_high"] and (f.get("fin_exp_cash_pct") is not None and f["fin_exp_cash_pct"] <= 1.0):
+                sig1 = "🟢 真现金套利白马(双高但净财务费用≤1%)"
             elif f["dual_high"]:
                 sig1 = f"🟡 关注(双高但利息率{cy_str})"
             else:
                 sig1 = "🟢 正常"
             lines.append(
-                f"| **① 存贷双高与现金验真** | 现金占总资产 `{f['cash_asset_ratio']}%`｜有息债占总资产 `{f['interest_debt_ratio']}%`｜现金利息率 `{cy_str}` | 双高>20%且利息率<1% | {sig1} | 唐朝 |"
+                f"| **① 存贷双高与现金验真** | 现金占TA `{f['cash_asset_ratio']}%`｜有息债占TA `{f['interest_debt_ratio']}%`｜净财务费用/现金 `{fe_str}`｜利息率 `{cy_str}` | ★★E1b: 双高且净财费≥3%∩OCF<NI | {sig1} | 唐朝 E1b |"
             )
             # 2. 应收剪刀差
             if f["ar_rev_gap"] is not None:
@@ -678,14 +742,16 @@ def render_markdown(ts_code: str) -> str:
                 dedt_desc = f"研发费用 `{f['rd_exp_yi']}亿`"
             lines.append(f"| **④ 扣非含金量与研发** | {dedt_desc} | 扣非占比 > 80% | {sig4} | 施利特《财务诡计》 |")
             # 5. 在建工程与研发资本化
-            sig5 = "🔴 警惕" if (f["cip_ratio"] > 15 or f["rd_cap_yi"] > f["rd_exp_yi"] * 0.2) else ("🟡 关注" if f["cip_ratio"] > 10 else "🟢 正常")
+            sig5 = "🔴 警惕" if (f["cip_ratio"] > 15 or f.get("rd_cap_ratio", 0) > 30) else ("🟡 关注" if (f["cip_ratio"] > 10 or f.get("rd_cap_ratio", 0) > 20) else "🟢 正常")
             lines.append(
-                f"| **⑤ 在建工程与资本化** | 在建工程 `{f['cip_yi']}亿`（占总资产 **`{f['cip_ratio']}%`**）｜开发支出挂账 `{f['rd_cap_yi']}亿` | 在建<15%且低资本化 | {sig5} | 唐朝 / 施利特 |"
+                f"| **⑤ 在建工程与资本化** | 在建工程 `{f['cip_yi']}亿`（占总资产 **`{f['cip_ratio']}%`**）｜开发支出挂账 `{f['rd_cap_yi']}亿`（资本化率 **`{f.get('rd_cap_ratio', 0)}%`**） | 在建<15%且资本化≤30% | {sig5} | 唐朝 E4/E5 |"
             )
             # 6. 商誉与资金占用
-            sig6 = "🔴 高危" if (f["gw_ratio"] > 30 or f["tunnel_ratio"] > 10) else ("🟡 关注" if (f["gw_ratio"] > 15 or f["tunnel_ratio"] > 6) else "🟢 正常")
+            eq_pk = f.get("eq_peak_ratio")
+            eq_pk_str = f"{eq_pk}%" if eq_pk is not None else "—"
+            sig6 = "🔴 高危" if (f["gw_ratio"] > 30 or f["tunnel_ratio"] > 10 or (eq_pk is not None and eq_pk < 60)) else ("🟡 关注" if (f["gw_ratio"] > 15 or f["tunnel_ratio"] > 6 or (eq_pk is not None and eq_pk < 80)) else "🟢 正常")
             lines.append(
-                f"| **⑥ 商誉与掏空黑洞** | 商誉 `{f['gw_yi']}亿`（占净资产 **`{f['gw_ratio']}%`**）｜预付+其他应收 `{f['tunnel_yi']}亿`（占总资产 **`{f['tunnel_ratio']}%`**） | 商誉<30%｜占用<10% | {sig6} | 唐朝 / V3.3红线 |"
+                f"| **⑥ 商誉、掏空与净资产底线** | 商誉占净资产 **`{f['gw_ratio']}%`**｜(预付+其他应收)/TA **`{f['tunnel_ratio']}%`**｜当前/历史峰值净资产 **`{eq_pk_str}`** | 商誉<30%｜占用<10%｜净资产≥60% | {sig6} | 唐朝 T8 / EXP-0414 |"
             )
 
             sq = f.get("single_q")
@@ -698,6 +764,24 @@ def render_markdown(ts_code: str) -> str:
                     f"单季归母 **`{sq['np_sq_yi']}亿`**（同比 `{sq['q_profit_yoy']}%` / 环比 `{sq['q_profit_qoq']}%`）｜"
                     f"单季扣非 **`{sq['dedt_sq_yi']}亿`**｜单季 OCF **`{sq['ocf_sq_yi']}亿`**｜单季 FCF **`{sq['fcf_sq_yi']}亿`**",
                 ]
+
+            # (4) 资本配置与迂回生产有效性速诊
+            cda_str = f"`{f['capex_da']}x`" if f.get("capex_da") is not None else (f"CapEx/OCF `{f['capex_ocf']}%`" if f.get("capex_ocf") is not None else "—")
+            phase_str = "⚠️ 盈利高位回落期" if f.get("top_drop_phase") else "🟢 常态/上行期"
+            if f.get("top_drop_phase") and ((f.get("capex_da") and f["capex_da"] > 1.2) or (f.get("capex_ocf") and f["capex_ocf"] > 80)):
+                capex_verdict = "🚨 **顶部回落期盲目扩产预警（A8 雷区，历史超额 −11.59pp）**"
+            elif f.get("cfo_neg_3y", 0) == 0 and (f.get("capex_ocf") and f["capex_ocf"] > 100):
+                capex_verdict = "🟢 **主业造血成长期扩产（连续3年OCF>0，T3 历史超额 +4.59pp）**"
+            else:
+                capex_verdict = "🟢 **温和维持或内生自平衡**"
+            lines += [
+                "",
+                "#### (4) 资本配置与迂回生产有效性速诊（`a-quant` 四步诊断卡底座）",
+                f"- **生死硬闸自检**：近3年OCF为负年数 = **`{f.get('cfo_neg_3y', 0)}年`**（{'🚨 触发BLCF3ADV' if f.get('cfo_neg_3y', 0) >= 2 else '🟢 通过'}）｜"
+                f"净资产防融化 `EQ_PEAK_RATIO` = **`{eq_pk_str}`**（{'🚨 <60%融化冰块' if (eq_pk is not None and eq_pk < 60) else '🟢 通过'}）｜"
+                f"研发资本化率 = **`{f.get('rd_cap_ratio', 0)}%`**（{'🚨 >30%粉饰利润' if f.get('rd_cap_ratio', 0) > 30 else '🟢 ≤30%真费用化'}）。",
+                f"- **扩产周期阶段诊断（A8 / T3）**：5年净利分位 `{f.get('np_pct_5y')}%`、同比 `{f.get('np_yoy')}%`（{phase_str}）｜扩产强度 {cda_str} → {capex_verdict}。",
+            ]
     else:
         lines += [
             "",
